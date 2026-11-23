@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* ─── Reset ─────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ─── Tokens ─────────────────────────────────────────── */
+:root {
+  /* Paleta extraída del diseño */
+  --bg:          #F0E8DC;   /* crema cálida — fondo principal */
+  --text:        #111009;   /* casi negro con matiz cálido */
+  --text-muted:  #7A7268;   /* gris medio cálido — nav links */
+
+  /* Cuadrados decorativos del hero */
+  --deco-pink:   #E8C0BE;
+  --deco-slate:  #B8C4CC;
+
+  /* Tipografía */
+  --font-sans:   'Space Grotesk', sans-serif;
+  --font-mono:   'Space Mono', monospace;
+
+  /* Layout */
+  --max-w:       1200px;
+  --px:          clamp(24px, 5vw, 80px);   /* padding lateral responsive */
+}
+
+/* ─── Base ─────────────────────────────────────────── */
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}

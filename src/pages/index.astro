@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLangFromUrl ,useTranslations } from '../i18n/utils'
+
+const lang = getLangFromUrl(Astro.url);
+const t    = useTranslations(lang);;
+
+const rustCode = `<span class="kw">struct</span> <span class="ty">System</span> {
+    architecture: <span class="ty">String</span>,
+    complexity:   <span class="ty">Level</span>,
+    status:       <span class="ty">State</span>,
+}
+
+<span class="kw">impl</span> <span class="ty">System</span> {
+    <span class="kw">fn</span> <span class="fn-name">init</span>() -> <span class="ty">Self</span> {
+        <span class="ty">System</span> {
+            architecture: <span class="str">"Microservices"</span>.to_string(),
+            complexity:   Level::<span class="ty">OversightRequired</span>,
+            status:       State::<span class="ty">Operational</span>,
+        }
+    }
+}`;
+---
+
+<BaseLayout
+  title="Alejandro Albert Gramaje — Portfolio"
+  description="Portfolio de Alejandro Albert Gramaje, Ingeniería de Computadores."
+>
+  <section class="hero">
+
+    <!-- Cuadrado decorativo superior izquierdo -->
+    <div class="deco deco-pink" aria-hidden="true"></div>
+
+    <!-- Nombre + rol -->
+    <div class="headline-wrap">
+      <h1 class="headline">
+        <span class="solid">ALEJANDRO </span><span class="outline">ALBERT</span><span class="solid"> GRAMAJE</span>
+      </h1>
+      <p class="role">{t('home.role')}</p>
+    </div>
+
+    <!-- Ventana de terminal con código Rust -->
+    <div class="terminal" role="img" aria-label="Fragmento de código que describe la arquitectura del sistema">
+      <div class="terminal-bar" aria-hidden="true">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <pre class="terminal-body"><code set:html={rustCode}></code></pre>
+    </div>
+
+    <!-- Cuadrado decorativo inferior derecho -->
+    <div class="deco deco-slate" aria-hidden="true"></div>
+
+  </section>
+</BaseLayout>
+
+<style>
+  /* ── Hero container ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 120px var(--px) 80px;
+    overflow: hidden;
+    gap: 88px;
+  }
+
+  /* ── Cuadrados decorativos ── */
+  .deco {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 6px;
+  }
+
+  .deco-pink {
+    background-color: var(--deco-pink);
+    top: 130px;
+    left: var(--px);
+  }
+
+  .deco-slate {
+    background-color: var(--deco-slate);
+    bottom: 110px;
+    right: var(--px);
+  }
+
+  /* ── Titular ── */
+  .headline-wrap {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .headline {
+    font-family: var(--font-sans);
+    font-size: clamp(48px, 5.8vw, 100px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .solid {
+    color: var(--text);
+  }
+
+  /* ALBERT: solo el trazo, sin relleno */
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--text);
+    text-stroke: 1.5px var(--text);
+  }
+
+  /* ── Rol / subtítulo ── */
+  .role {
+    margin-top: 28px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── Terminal ── */
+  .terminal {
+    margin-top: 20px;
+    width: 100%;
+    max-width: 520px;
+    background-color: #1E1E1E;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    box-shadow:
+      0 4px 6px rgba(0, 0, 0, 0.05),
+      0 20px 48px rgba(0, 0, 0, 0.18);
+  }
+
+  .terminal-bar {
+    background-color: #2D2D2D;
+    padding: 13px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid #3A3A3A;
+  }
+
+  .dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot.red    { background-color: #FF5F57; }
+  .dot.yellow { background-color: #FFBD2E; }
+  .dot.green  { background-color: #28C840; }
+
+  .terminal-body {
+    padding: 24px 28px 28px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #D4D4D4;
+    overflow-x: auto;
+    tab-size: 4;
+  }
+
+  /* Syntax highlighting */
+  .terminal-body :global(.kw)      { color: #C586C0; }
+  .terminal-body :global(.ty)      { color: #4EC9B0; }
+  .terminal-body :global(.fn-name) { color: #DCDCAA; }
+  .terminal-body :global(.str)     { color: #CE9178; }
+</style>

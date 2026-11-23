@@ -1,0 +1,444 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('en');
+
+const education = [
+  {
+    institution: 'Universidad Politècnica de València',
+    degree: 'Master\'s Degree in Communications Technologies, Systems and Networks',
+    location: 'Valencia, Spain',
+    inProgress: true,
+  },
+  {
+    institution: 'Universidad Politècnica de València',
+    degree: 'Bachelor\'s in Computer Science',
+    location: 'Alcoy, Spain',
+    inProgress: false,
+  },
+];
+
+const workExperience = [
+  {
+    year: '2026',
+    title: 'DevOps Internship',
+    company: 'DISID',
+    description: 'Internship focused on the development, creation and maintenance of GitLab CI/CD pipelines and the use of Kamal for orchestrator deployment.',
+    tags: ['Docker', 'Kubernetes', 'Linux', 'CI/CD', 'Bash', 'Git', 'GitLab', 'Grafana'],
+  },
+];
+
+const certifications = [
+  {
+    name: 'Fundamentals of Deep Learning',
+    issuer: 'NVIDIA',
+    id: 'qZEVf93WQ-SbOAtPV1hckQ',
+    url: 'https://learn.nvidia.com/certificates?id=qZEVf93WQ-SbOAtPV1hckQ'
+  },
+  {
+    name: 'Python Essentials 1',
+    issuer: 'Cisco',
+    id: 'c722787d-5149-4754-8000-8dcb7a8bf765',
+    url: 'https://www.credly.com/badges/c722787d-5149-4754-8000-8dcb7a8bf765'
+  },
+  {
+    name: 'Python Essentials 2',
+    issuer: 'Cisco',
+    id: 'ade7a9fd-32df-4eb3-a534-38a63d82a884',
+    url: 'https://www.credly.com/badges/ade7a9fd-32df-4eb3-a534-38a63d82a884'
+  },
+  {
+    name: 'Kubernetes CKAD with Tests',
+    issuer: 'Udemy',
+    id: 'UC-f50d4567-87f3-487a-9c95-f5cd894e6c8e',
+    url: 'https://www.udemy.com/certificate/UC-f50d4567-87f3-487a-9c95-f5cd894e6c8e/'
+  },
+  {
+    name: 'AWS Cloud Quest: Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    id: 'fefd256d-dde4-4a54-8c4d-d8c4fa0274b0',
+    url: 'https://www.credly.com/badges/fefd256d-dde4-4a54-8c4d-d8c4fa0274b0'
+  },
+];
+---
+
+<BaseLayout
+  title="Experience — Alejandro Albert Gramaje"
+  description="Work experience, education and certifications."
+>
+  <div class="page">
+
+    <!-- ── Cabecera estilo Stitch ── -->
+    <div class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">EXPERIENCE</h1>
+        <div class="title-accent"></div>
+      </div>
+      <div class="header-divider"></div>
+      <p class="header-tagline">
+        Building reliable systems<br />
+        and infrastructure that works.<br />
+        Function rules.
+      </p>
+    </div>
+    <div class="header-rule"></div>
+
+    <div class="content">
+
+      <!-- ── EDUCATION ── -->
+      <div class="block">
+        <div class="section-btn">EDUCATION</div>
+
+        <div class="edu-list">
+          {education.map(entry => (
+            <div class="edu-row">
+              <span class="edu-inst">{entry.institution}</span>
+              <div class="edu-center">
+                <span class="edu-degree">{entry.degree}</span>
+                {entry.inProgress && <span class="badge-inline">In progress</span>}
+              </div>
+              <span class="edu-location">{entry.location}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- ── WORK EXPERIENCE ── -->
+      <div class="block">
+        <div class="section-btn">WORK EXPERIENCE</div>
+
+        {workExperience.map(entry => (
+          <div class="work-card">
+            <div class="work-card-header">
+              <div class="work-card-left">
+                <span class="year-badge">{entry.year}</span>
+                <h2 class="work-title">{entry.title}</h2>
+              </div>
+              <span class="company-badge">{entry.company}</span>
+            </div>
+            <p class="work-desc">{entry.description}</p>
+            <div class="tags">
+              {entry.tags.map(tag => <span class="tag">{tag}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- ── CERTIFICATIONS ── -->
+      <div class="block">
+        <div class="section-btn">CERTIFICATIONS</div>
+
+        <div class="certs-grid">
+          {certifications.map(cert => (
+            <a href={cert.url} class="cert-card" target="_blank" rel="noopener noreferrer">
+              <div class="cert-left">
+                <div class="cert-name">{cert.name}</div>
+                <div class="cert-issuer">{cert.issuer} · {cert.id}</div>
+              </div>
+              <div class="cert-icon" aria-hidden="true">→</div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ── Página ── */
+  .page {
+    min-height: 100vh;
+  }
+
+  /* ── Cabecera ── */
+  .page-header {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 148px var(--px) 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.5px 280px;
+    gap: 0 48px;
+    align-items: center;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .page-title {
+    font-family: var(--font-sans);
+    font-size: clamp(56px, 9vw, 120px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: var(--text);
+  }
+
+  .title-accent {
+    width: 220px;
+    height: 7px;
+    background-color: var(--deco-pink);
+  }
+
+  .header-divider {
+    width: 1.5px;
+    height: 80px;
+    background-color: var(--text);
+    opacity: 0.25;
+    justify-self: center;
+  }
+
+  .header-tagline {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text);
+    text-align: right;
+  }
+
+  .header-rule {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    height: 1.5px;
+    background-color: var(--text);
+    opacity: 0.15;
+    margin-left: var(--px);
+    margin-right: var(--px);
+  }
+
+  /* ── Contenido ── */
+  .content {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 56px var(--px) 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-btn {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 10px 20px;
+    width: fit-content;
+  }
+
+  /* ── Education ── */
+  .edu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1.5px solid var(--text);
+    opacity: 0.9;
+  }
+
+  .edu-row {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 0 32px;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(17, 16, 9, 0.12);
+  }
+
+  .edu-row:last-child {
+    border-bottom: none;
+  }
+
+  .edu-inst {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .edu-center {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .edu-degree {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .badge-inline {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 2px 8px;
+    flex-shrink: 0;
+  }
+
+  .edu-location {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+
+  /* ── Work card ── */
+  .work-card {
+    border: 1.5px solid var(--text);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .work-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .work-card-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .year-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+
+  .work-title {
+    font-family: var(--font-sans);
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .company-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 4px 12px;
+    white-space: nowrap;
+  }
+
+  .work-desc {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.7;
+    max-width: 640px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 3px 10px;
+  }
+
+  /* ── Certifications ── */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .cert-card {
+    border: 1.5px solid var(--text);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: background-color 0.2s ease;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cert-card:hover {
+    background-color: var(--text);
+  }
+
+  .cert-card:hover .cert-name,
+  .cert-card:hover .cert-issuer,
+  .cert-card:hover .cert-icon {
+    color: var(--bg);
+  }
+
+  .cert-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cert-name {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    transition: color 0.2s ease;
+  }
+
+  .cert-issuer {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .cert-icon {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+  }
+</style>

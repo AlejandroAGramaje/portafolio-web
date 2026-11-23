@@ -1,0 +1,294 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('en');
+
+const email    = 'alejandroagramaje@gmail.com';
+const github   = 'github.com/AlejandroAGramaje';
+const linkedin = '/in/alejandroagramaje/';
+---
+
+<BaseLayout
+  title="Contact — Alejandro Albert Gramaje"
+  description="Get in touch with Alejandro Albert Gramaje."
+>
+  <div class="page">
+    <div class="layout">
+
+      <!-- Cabecera arriba del todo -->
+      <div class="page-header">
+        <h1 class="page-title">
+          <span class="solid">CON</span><span class="outline">TACT</span>
+        </h1>
+        <p class="page-sub">Valencia, Spain · Open to work</p>
+      </div>
+
+      <!-- Info de contacto -->
+      <div class="col-left">
+        <p class="tagline">{t('contact.desc')}</p>
+
+        <div class="cards">
+          <a href={`mailto:${email}`} class="card">
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </div>
+            <div class="card-info">
+              <span class="card-label">EMAIL</span>
+              <span class="card-value">{email}</span>
+            </div>
+          </a>
+
+          <a href={`https://${github}`} class="card" target="_blank" rel="noopener noreferrer">
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+              </svg>
+            </div>
+            <div class="card-info">
+              <span class="card-label">GITHUB</span>
+              <span class="card-value">{github}</span>
+            </div>
+          </a>
+
+          <a href={`https://linkedin.com${linkedin}`} class="card" target="_blank" rel="noopener noreferrer">
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                <rect x="2" y="9" width="4" height="12"/>
+                <circle cx="4" cy="4" r="2"/>
+              </svg>
+            </div>
+            <div class="card-info">
+              <span class="card-label">LINKEDIN</span>
+              <span class="card-value">linkedin.com{linkedin}</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Formulario -->
+      <div class="col-right">
+        <div class="form-header">
+          <span class="form-title">{t('contact.tag')}</span>
+          <div class="form-accent"></div>
+        </div>
+
+        <form class="form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <div class="field">
+            <label class="field-label" for="name">{t('contact.name')}</label>
+            <input class="field-input" id="name" name="name" type="text" placeholder="Your name" required />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="email-input">{t('contact.email')}</label>
+            <input class="field-input" id="email-input" name="email" type="email" placeholder="Your email" required />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="message">{t('contact.msg')}</label>
+            <textarea class="field-input field-textarea" id="message" name="message" placeholder="Write here..." required rows="5"></textarea>
+          </div>
+
+          <button class="submit-btn" type="submit">
+            {t('contact.send')} <span>→</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    min-height: 100vh;
+  }
+
+  .layout {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 148px var(--px) 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  /* ── Cabecera ── */
+  .page-header {
+    border-bottom: 1.5px solid var(--text);
+    padding-bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .page-title {
+    font-family: var(--font-sans);
+    font-size: clamp(56px, 10vw, 140px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+
+  .solid   { color: var(--text); }
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--text);
+    text-stroke: 2px var(--text);
+  }
+
+  .page-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* ── Info de contacto ── */
+  .col-left {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .tagline {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.7;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    border: 1.5px solid var(--text);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .card:hover { background-color: var(--text); }
+  .card:hover .card-icon,
+  .card:hover .card-label,
+  .card:hover .card-value { color: var(--bg); }
+
+  .card-icon {
+    color: var(--text);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s ease;
+  }
+
+  .card-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .card-value {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.2s ease;
+  }
+
+  /* ── Formulario ── */
+  .col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 640px;
+    margin: 0 auto;  /* ← esto lo centra */
+    width: 100%;
+  }
+
+  .form-header { display: flex; align-items: center; gap: 12px; }
+
+  .form-title {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  .form-accent {
+    width: 14px;
+    height: 14px;
+    background-color: var(--deco-pink);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 100%;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+  }
+
+  .field-input {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    background-color: transparent;
+    border: 1.5px solid rgba(17, 16, 9, 0.25);
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+    width: 100%;
+  }
+
+  .field-input::placeholder { color: var(--text-muted); opacity: 0.6; font-size: 12px; }
+  .field-input:focus { border-color: var(--text); }
+  .field-textarea { resize: vertical; min-height: 120px; }
+
+  .submit-btn {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background-color: var(--text);
+    color: var(--bg);
+    border: none;
+    padding: 14px 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    transition: opacity 0.2s ease;
+  }
+
+  .submit-btn:hover { opacity: 0.8; }
+</style>
