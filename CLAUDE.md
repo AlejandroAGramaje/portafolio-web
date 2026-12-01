@@ -42,14 +42,11 @@ Defined in **`src/content.config.ts`** (Astro 5 `glob()` loader, source of truth
 
 The Spanish projects page (`src/pages/proyectos/index.astro`) renders `description`; the English one (`src/pages/en/projects/index.astro`) renders `description_en` falling back to `description`. When adding a project `.md` file, filling in `description_en` is optional but recommended for full translation coverage.
 
-`src/content/config.ts` is a **stale duplicate** from the old Astro content-collections API (`type: 'content'`, no `description_en`, no loader) — it is not the active config and can be ignored or removed; don't edit it expecting it to take effect.
-
 ### Layout and styling
 
 `src/layouts/BaseLayout.astro` is the single shared shell (head/meta/OG tags + `Header`) — every page wraps its content in it. There's no design-system component library; each page/component defines its own `<style>` block using CSS custom properties declared in `src/styles/global.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--font-mono`, `--max-w`, `--px`). Reuse these tokens rather than hardcoding colors/fonts.
 
 ### Other notes
 
-- `src/consts.ts` still has generic starter values (`SITE_TITLE`, `SITE_DESCRIPTION`) unrelated to the actual site copy, which lives in `src/i18n/ui.ts` per-page instead.
 - `astro.config.mjs` has a placeholder `site: 'https://example.com'` that needs updating once a real deploy URL exists (affects sitemap/RSS canonical URLs).
-- `src/pages/rss.xml.js` and the `SITE_TITLE`/`SITE_DESCRIPTION` consts are leftovers from the Astro blog starter this project was scaffolded from; there's no blog content collection in current use.
+- `public/favicon.svg` / `favicon.ico` are still the default Astro icons.
