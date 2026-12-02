@@ -46,6 +46,10 @@ The Spanish projects page (`src/pages/proyectos/index.astro`) renders `descripti
 
 `src/layouts/BaseLayout.astro` is the single shared shell (head/meta/OG tags + `Header`) — every page wraps its content in it. There's no design-system component library; each page/component defines its own `<style>` block using CSS custom properties declared in `src/styles/global.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--font-mono`, `--max-w`, `--px`). Reuse these tokens rather than hardcoding colors/fonts.
 
+### Deployment plan
+
+The phased plan for self-hosting (Docker + nginx on a home mini PC, deployed from GitHub Actions over Tailscale) lives in `docs/PLAN.md`. Check it before working on Docker/CI/deploy tasks and tick items off as they're done.
+
 ### Other notes
 
 - `astro.config.mjs` has a placeholder `site: 'https://example.com'` that needs updating once a real deploy URL exists (affects sitemap/RSS canonical URLs).
