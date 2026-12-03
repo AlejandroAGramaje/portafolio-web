@@ -128,4 +128,13 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # 4) deploy -> fase 4 (needs: image)
+  # 4) Desplegar en server-estudio la versión recién publicada
+  deploy:
+    needs: [release, image]
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read

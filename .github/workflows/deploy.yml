@@ -1,0 +1,66 @@
+name: Deploy
+
+on:
+  # Lo llama el workflow CI/CD cuando publica una imagen nueva
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  # Botón "Run workflow" en la pestaña Actions: primer despliegue o rollback
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versión a desplegar (X.Y.Z)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: read   # para descargar la imagen privada de GHCR
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'   # solo se despliega lo que está en main
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production   # nunca dos despliegues a la vez
+      cancel-in-progress: false  # y nunca cortar uno a medias
+    env:
+      TAG: ${{ inputs.version }}
+      DOCKER_HOST: ssh://deploy@${{ secrets.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@v5   # para tener infra/compose.yml
+
+      - name: Conectar a Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Comprobar conexión
+        run: docker version
+
+      - name: Login en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Desplegar
+        run: |
+          docker compose -f infra/compose.yml pull
+          docker compose -f infra/compose.yml up -d --wait
+          docker image prune -f
