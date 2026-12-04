@@ -28,7 +28,7 @@ jobs:
       cancel-in-progress: false  # y nunca cortar uno a medias
     env:
       TAG: ${{ inputs.version }}
-      DOCKER_HOST: ssh://deploy@${{ secrets.DEPLOY_HOST }}
+      DOCKER_HOST: ssh://${{ vars.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
     steps:
       - uses: actions/checkout@v5   # para tener infra/compose.yml
 
