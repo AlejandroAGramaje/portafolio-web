@@ -1,6 +1,6 @@
 import { ui, defaultLang } from './ui';
 
-type Lang = keyof typeof ui;
+export type Lang = keyof typeof ui;
 
 // Detecta el idioma a partir de la URL (/en/... → 'en', cualquier otra → 'es')
 export function getLangFromUrl(url: URL): Lang {
@@ -18,26 +18,33 @@ export function useTranslations(lang: Lang) {
 
 // Mapa ES → EN (ajusta los paths españoles a los nombres reales de tus archivos)
 const routes: Record<string, string> = {
-  '/':            '/en/',
-  '/sobre-mi':    '/en/about',
-  '/experiencia': '/en/experience',
-  '/proyectos':   '/en/projects',
-  '/contacto':    '/en/contact',
+  '/':             '/en/',
+  '/sobre-mi/':    '/en/about/',
+  '/experiencia/': '/en/experience/',
+  '/proyectos/':   '/en/projects/',
+  '/contacto/':    '/en/contact/',
 };
 
-// Mapa inverso EN → ES (se genera solo a partir del anterior)
 const routesReverse: Record<string, string> = Object.fromEntries(
   Object.entries(routes).map(([es, en]) => [en, es])
 );
 
-export function getAlternateLangUrl(url: URL): string {
-  const pathname = url.pathname;
+const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 
-  if (pathname.startsWith('/en')) {
-    // Inglés → Español
-    return routesReverse[pathname] ?? '/';
-  } else {
-    // Español → Inglés
-    return routes[pathname] ?? '/en/';
+export function getAlternateLangUrl(url: URL): string {
+  const path = withSlash(url.pathname);
+  const isEn = getLangFromUrl(url) === 'en';
+  const map  = isEn ? routesReverse : routes;
+
+  // 1. Coincidencia exacta: /sobre-mi/ ↔ /en/about/
+  if (map[path]) return map[path];
+
+  // 2. Rutas con slug (mismo slug en los dos idiomas)
+  for (const [from, to] of Object.entries(map)) {
+    if (from === '/' || from === '/en/') continue;   // la portada no es prefijo de nada
+    if (path.startsWith(from)) return to + path.slice(from.length);
   }
+
+  // 3. Sin equivalente: portada del otro idioma
+  return isEn ? '/' : '/en/';
 }

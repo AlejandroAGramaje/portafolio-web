@@ -9,10 +9,10 @@ const altLang = lang === 'es' ? 'EN' : 'ES';
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
-  { href: lang === 'en' ? '/en/projects'   : '/proyectos',   label: t('nav.projects')   },
-  { href: lang === 'en' ? '/en/about'      : '/sobre-mi',    label: t('nav.about')      },
-  { href: lang === 'en' ? '/en/experience' : '/experiencia', label: t('nav.experience') },
-  { href: lang === 'en' ? '/en/contact'    : '/contacto',    label: t('nav.contact')    },
+  { href: lang === 'en' ? '/en/projects/'   : '/proyectos/',   label: t('nav.projects')   },
+  { href: lang === 'en' ? '/en/about/'      : '/sobre-mi/',    label: t('nav.about')      },
+  { href: lang === 'en' ? '/en/experience/' : '/experiencia/', label: t('nav.experience') },
+  { href: lang === 'en' ? '/en/contact/'    : '/contacto/',    label: t('nav.contact')    },
 ];
 ---
 s
