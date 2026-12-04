@@ -2,6 +2,8 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+
+// -- Archivador  1
 const proyectos = defineCollection({
   loader: glob({ base: './src/content/proyectos', pattern: '*.{md,mdx}' }),
   schema: z.object({
@@ -16,5 +18,16 @@ const proyectos = defineCollection({
   }),
 });
  
-export const collections = {proyectos };
- 
+
+// -- Archivador 2
+
+const articulos = defineCollection({
+  loader: glob({base: './src/content/articulos', pattern: '**/*.md'}),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    order: z.number().default(99),
+  })
+})
+
+export const collections = {proyectos,articulos};
