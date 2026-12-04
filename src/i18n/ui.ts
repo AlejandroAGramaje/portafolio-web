@@ -37,6 +37,7 @@ export const ui = {
     'proj.soon':      'Vuelve pronto.',
     'proj.github':    'GITHUB',
     'proj.demo':      'DEMO',
+    'proj.more':      'SABER MÁS',
 
     // Contacto
     'contact.title':  'CONTACTO',
@@ -80,6 +81,7 @@ export const ui = {
     'proj.soon':      'Check back soon.',
     'proj.github':    'GITHUB',
     'proj.demo':      'DEMO',
+    'proj.more':      'LEARN MORE',
 
     // Contact
     'contact.title':  'CONTACT',

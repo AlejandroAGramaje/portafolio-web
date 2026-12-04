@@ -11,6 +11,10 @@ const proyectos = (await getCollection('proyectos'))
 const featured = proyectos.find(p => p.data.featured);
 const rest     = proyectos.filter(p => !p.data.featured);
 const getDesc = (p: any) => p.data.description_en ?? p.data.description;
+// Proyectos que tienen página de detalle (existe articulos/en/<proyecto>/index.md)
+const articulos = await getCollection('articulos', (a) => a.id.startsWith('en/'));
+const conDetalle = new Set(articulos.map((a) => a.id));
+const tieneDetalle = (id: string) => conDetalle.has(`en/${id}`);
 ---
 
 <BaseLayout
@@ -48,9 +52,14 @@ const getDesc = (p: any) => p.data.description_en ?? p.data.description;
                     <span class="pill">{item}</span>
                   ))}
                 </div>
+                {tieneDetalle(featured.id) && (
+                  <a href={`/en/projects/${featured.id}/`} class="card-link">
+                    {t('proj.more')} <span>→</span>
+                  </a>
+                )}
               </div>
               <div class="card-right">
-                <p class="card-desc">{featured.data.description}</p>
+                <p class="card-desc">{getDesc(featured)}</p>
                 <div class="card-links">
                   <a href={featured.data.github} class="card-link" target="_blank" rel="noopener noreferrer">
                     {t('proj.github')} <span>→</span>
@@ -70,6 +79,11 @@ const getDesc = (p: any) => p.data.description_en ?? p.data.description;
               <div class="card-top">
                 <span class="card-num">#{String(p.data.order).padStart(2, '0')}</span>
                 <h2 class="card-title">{p.data.title}</h2>
+                {tieneDetalle(p.id) && (
+                  <a href={`/en/projects/${p.id}/`} class="card-link">
+                    {t('proj.more')} <span>→</span>
+                  </a>
+                )}
               </div>
               <p class="card-desc">{getDesc(p)}</p>
               <div class="card-pills">

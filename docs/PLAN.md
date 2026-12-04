@@ -67,6 +67,16 @@ push a main: build ──► release ──► ¿versión nueva? ──► image
 - [ ] Job `deploy` con `needs: image`; despliega la versión concreta recién publicada.
 - [ ] Comprobación tras desplegar y rollback manual fijando una versión `X.Y.Z` anterior.
 
+## Pendiente — Versión del `package.json` sincronizada con el tag
+
+Objetivo: que `version` en `package.json` y `package-lock.json` coincida con el tag `vX.Y.Z` de cada release.
+
+- [ ] Decidir enfoque:
+  - **Commit de vuelta a `main`**: añadir `@semantic-release/npm` (con `npmPublish: false`) + `@semantic-release/git` (assets `package.json`, `package-lock.json`; mensaje `chore(release): X.Y.Z [skip ci]`). Revierte la decisión de la fase 2 de no hacer commits de vuelta a `main`.
+  - **Solo en el build**: el job `image` ejecuta `npm version <X.Y.Z> --no-git-tag-version` antes de compilar; la imagen lleva la versión correcta pero el repo no se toca.
+- [ ] Si se elige commit de vuelta: comprobar que la protección de `main` permite el push del bot, que `[skip ci]` evita el bucle y recordar hacer `git pull` tras cada release (TBD).
+- [ ] Revisar que la detección de versión del job `release` (tag en `HEAD`) sigue funcionando.
+
 ## Fase futura — Linter en el CI
 
 - [ ] Elegir herramientas (p. ej. ESLint + `eslint-plugin-astro`, Prettier, `hadolint` para el Dockerfile, lint de YAML del workflow).
