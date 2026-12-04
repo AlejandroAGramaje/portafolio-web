@@ -12,6 +12,7 @@ export const ui = {
     'nav.experience': 'EXPERIENCIA',
     'nav.contact':    'CONTACTO',
     'nav.resume':     'CURRÍCULUM',
+    'nav.switch':     'VEr en inglés',
 
     // Inicio
     'home.role':      'Graduado en Ingeneria Informatica en la Universidad Politécnica de Valencia',
@@ -56,6 +57,7 @@ export const ui = {
     'nav.experience': 'EXPERIENCE',
     'nav.contact':    'CONTACT',
     'nav.resume':     'RESUME',
+    'nav.switch':     'View in spanish',
     // Graduado en Ingeneria Informatica en la Universidad Politécnica de Valencia
     // Home
     'home.role':      'Graduated in Computer Engineering from the Polytechnic University of Valencia',

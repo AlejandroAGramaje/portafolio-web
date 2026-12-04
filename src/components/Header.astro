@@ -1,4 +1,5 @@
 ---
+import { undefined } from 'astro:schema';
 import { getLangFromUrl, useTranslations, getAlternateLangUrl } from '../i18n/utils';
 
 const lang    = getLangFromUrl(Astro.url);
@@ -9,13 +10,13 @@ const altLang = lang === 'es' ? 'EN' : 'ES';
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
-  { href: lang === 'en' ? '/en/projects'   : '/proyectos',   label: t('nav.projects')   },
-  { href: lang === 'en' ? '/en/about'      : '/sobre-mi',    label: t('nav.about')      },
-  { href: lang === 'en' ? '/en/experience' : '/experiencia', label: t('nav.experience') },
-  { href: lang === 'en' ? '/en/contact'    : '/contacto',    label: t('nav.contact')    },
+  { href: lang === 'en' ? '/en/projects/'   : '/proyectos/',   label: t('nav.projects')   },
+  { href: lang === 'en' ? '/en/about/'      : '/sobre-mi/',    label: t('nav.about')      },
+  { href: lang === 'en' ? '/en/experience/' : '/experiencia/', label: t('nav.experience') },
+  { href: lang === 'en' ? '/en/contact/'    : '/contacto/',    label: t('nav.contact')    },
 ];
 ---
-s
+
 <header class="header">
   <div class="header-inner">
 
@@ -26,6 +27,7 @@ s
            <a
               href={link.href}
               class:list={['nav-link', { active: currentPath.startsWith(link.href) }]}
+              aria-current={currentPath.startsWith(link.href) ? 'page' : undefined}
             >
               {link.label}
             </a>
@@ -34,7 +36,7 @@ s
 
     <div class="header-actions">
       <!-- Botón de idioma con flip -->
-      <a href={altUrl} class="lang-toggle" aria-label={`Switch to ${altLang}`}>
+      <a href={altUrl} class="lang-toggle" hreflang={altLang.toLowerCase()} aria-label={t('nav.switch')}>
         <span class="flip-inner">
           <span class="flip-front">{altLang}</span>
           <span class="flip-back">{lang.toUpperCase()}</span>

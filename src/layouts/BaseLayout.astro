@@ -1,20 +1,21 @@
 ---
 import Header from '../components/Header.astro';
+import { getLangFromUrl } from '../i18n/utils';
 import '../styles/global.css';
 
 interface Props {
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
 }
 
-const {
-  title = 'Engineer Core',
-  description = 'Portfolio de Ingeniería DevOps'
-} = Astro.props;
+const { title, description } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const ogLocale = lang === 'en' ? 'en_US' : 'es_ES';
 ---
 
 <!doctype html>
 <html lang="es">
+<meta property="og:locale" content={ogLocale} />
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
