@@ -15,17 +15,18 @@ const navLinks = [
   { href: lang === 'en' ? '/en/contact/'    : '/contacto/',    label: t('nav.contact')    },
 ];
 ---
-s
+
 <header class="header">
   <div class="header-inner">
 
     <a href={lang === 'en' ? '/en/' : '/'} class="logo">ENGINEER_CORE</a>
 
-        <nav class="nav" aria-label="Navegación principal">
+        <nav class="nav" aria-label={t('nav.label')}>
           {navLinks.map(link => (
            <a
               href={link.href}
               class:list={['nav-link', { active: currentPath.startsWith(link.href) }]}
+              aria-current={currentPath.startsWith(link.href) ? 'page' : undefined}
             >
               {link.label}
             </a>
@@ -34,7 +35,7 @@ s
 
     <div class="header-actions">
       <!-- Botón de idioma con flip -->
-      <a href={altUrl} class="lang-toggle" aria-label={`Switch to ${altLang}`}>
+      <a href={altUrl} class="lang-toggle" hreflang={altLang.toLowerCase()} aria-label={t('nav.switch')}>
         <span class="flip-inner">
           <span class="flip-front">{altLang}</span>
           <span class="flip-back">{lang.toUpperCase()}</span>
