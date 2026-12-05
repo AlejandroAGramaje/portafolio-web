@@ -6,6 +6,9 @@ const t       = useTranslations(lang);
 const altUrl  = getAlternateLangUrl(Astro.url);
 const altLang = lang === 'es' ? 'EN' : 'ES';
 
+// Cambiar a true cuando exista public/cv.pdf
+const showResume = false;
+
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
@@ -42,7 +45,9 @@ const navLinks = [
         </span>
       </a>
       <!-- CV -->
-      <a href="/cv.pdf" class="resume-btn" download>{t('nav.resume')}</a>
+      {showResume && (
+        <a href="/cv.pdf" class="resume-btn" download>{t('nav.resume')}</a>
+      )}
     </div>
 
   </div>
