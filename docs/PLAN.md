@@ -77,6 +77,18 @@ Objetivo: que `version` en `package.json` y `package-lock.json` coincida con el 
 - [ ] Si se elige commit de vuelta: comprobar que la protección de `main` permite el push del bot, que `[skip ci]` evita el bucle y recordar hacer `git pull` tras cada release (TBD).
 - [ ] Revisar que la detección de versión del job `release` (tag en `HEAD`) sigue funcionando.
 
+## Fase futura — Backend propio para el formulario de contacto
+
+Sustituir el formulario sin configurar por un endpoint propio en el servidor, sin servicios de terceros. Requiere que la web sea pública (decisión de exposición pendiente).
+
+- [ ] Servicio pequeño en contenedor (Node/Go/Python) que reciba el `POST` del formulario, valide los campos y notifique (email por SMTP, Telegram, Discord o ntfy).
+- [ ] Añadirlo al compose de producción y exponerlo a través de nginx (`location /api/contacto` → `proxy_pass` al contenedor), sin publicar su puerto.
+- [ ] Antispam: honeypot, límite de peticiones en nginx (`limit_req`) y, opcionalmente, Cloudflare Turnstile.
+- [ ] Credenciales de notificación solo como secrets/variables del servidor, nunca en el repo.
+- [ ] Integrarlo en el pipeline (imagen propia en GHCR, mismo versionado y despliegue).
+- [ ] Documentarlo en el artículo de infraestructura del proyecto.
+- Mientras tanto: el formulario actual no funciona (usa un ID de ejemplo); valorar ocultarlo temporalmente.
+
 ## Fase futura — Linter en el CI
 
 - [ ] Elegir herramientas (p. ej. ESLint + `eslint-plugin-astro`, Prettier, `hadolint` para el Dockerfile, lint de YAML del workflow).
