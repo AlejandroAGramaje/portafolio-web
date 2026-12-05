@@ -1,5 +1,4 @@
 ---
-import { undefined } from 'astro:schema';
 import { getLangFromUrl, useTranslations, getAlternateLangUrl } from '../i18n/utils';
 
 const lang    = getLangFromUrl(Astro.url);
@@ -22,7 +21,7 @@ const navLinks = [
 
     <a href={lang === 'en' ? '/en/' : '/'} class="logo">ENGINEER_CORE</a>
 
-        <nav class="nav" aria-label="Navegación principal">
+        <nav class="nav" aria-label={t('nav.label')}>
           {navLinks.map(link => (
            <a
               href={link.href}

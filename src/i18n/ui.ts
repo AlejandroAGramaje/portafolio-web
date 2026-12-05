@@ -12,7 +12,8 @@ export const ui = {
     'nav.experience': 'EXPERIENCIA',
     'nav.contact':    'CONTACTO',
     'nav.resume':     'CURRÍCULUM',
-    'nav.switch':     'VEr en inglés',
+    'nav.switch':     'Ver en Inglés',
+    'nav.label':      'Navegación principal',
 
     // Inicio
     'home.role':      'Graduado en Ingeneria Informatica en la Universidad Politécnica de Valencia',
@@ -57,7 +58,8 @@ export const ui = {
     'nav.experience': 'EXPERIENCE',
     'nav.contact':    'CONTACT',
     'nav.resume':     'RESUME',
-    'nav.switch':     'View in spanish',
+    'nav.switch':     'View in Spanish',
+    'nav.label':      'Main navigation',
     // Graduado en Ingeneria Informatica en la Universidad Politécnica de Valencia
     // Home
     'home.role':      'Graduated in Computer Engineering from the Polytechnic University of Valencia',
