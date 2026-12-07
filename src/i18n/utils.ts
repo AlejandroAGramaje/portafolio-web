@@ -16,6 +16,14 @@ export function useTranslations(lang: Lang) {
   };
 }
 
+// Texto de contenido (src/data/): igual en los dos idiomas (string) o traducido ({ es, en })
+export type Texto = string | Record<Lang, string>;
+
+// Elige el texto del idioma pedido
+export function pick(value: Texto, lang: Lang): string {
+  return typeof value === 'string' ? value : value[lang];
+}
+
 // Mapa ES → EN (ajusta los paths españoles a los nombres reales de tus archivos)
 const routes: Record<string, string> = {
   '/':             '/en/',

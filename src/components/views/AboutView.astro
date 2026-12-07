@@ -1,0 +1,184 @@
+---
+// "Sobre mí" (ES y EN). Las páginas sobre-mi.astro y en/about.astro solo la llaman con su idioma.
+// El contenido (bio y stack) está en src/data/about.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import { useTranslations, pick, type Lang } from '../../i18n/utils';
+import { bio, stack } from '../../data/about';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  title={t('about.meta.title')}
+  description={t('about.meta.description')}
+>
+  <div class="page">
+
+    <!-- ── Cabecera (su CSS está en PageHeader) ── -->
+    <PageHeader
+      solid={t('about.title.solid')}
+      outline={t('about.title.outline')}
+      sub={t('about.sub')}
+    />
+
+    <div class="content">
+
+      <!-- ── Bio ── -->
+      <div class="block">
+        <div class="block-label">
+          <span>{t('about.bio')}</span>
+          <div class="label-line"></div>
+        </div>
+
+        <div class="bio">
+          {bio.map(paragraph => (
+            <p class="bio-p">{pick(paragraph, lang)}</p>
+          ))}
+        </div>
+      </div>
+
+      <!-- ── Stack técnico ── -->
+      <div class="block">
+        <div class="block-label">
+          <span>{t('about.stack')}</span>
+          <div class="label-line"></div>
+        </div>
+
+        <div class="stack">
+          {stack.map(row => (
+            <div class="stack-row">
+              <span class="stack-category">{pick(row.category, lang)}</span>
+              <div class="stack-pills">
+                {row.items.map(item => (
+                  <span class="pill">{item}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ── Página ── */
+  .page {
+    min-height: 100vh;
+  }
+
+  /* ── Contenido ── */
+  .content {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 80px var(--px) 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  /* ── Bloque ── */
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .block-label {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .block-label span {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .label-line {
+    flex: 1;
+    height: 1.5px;
+    background-color: var(--text);
+    opacity: 0.15;
+  }
+
+  /* ── Bio ── */
+  .bio {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 640px;
+  }
+
+  .bio-p {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.8;
+    color: var(--text);
+    opacity: 0.8;
+  }
+
+  /* ── Stack técnico ── */
+  .stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stack-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 0 32px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(17, 16, 9, 0.08);
+  }
+
+  .stack-row:first-child {
+    border-top: 1px solid rgba(17, 16, 9, 0.08);
+  }
+
+  .stack-category {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .stack-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 4px 12px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    cursor: default;
+  }
+
+  .pill:hover {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+</style>

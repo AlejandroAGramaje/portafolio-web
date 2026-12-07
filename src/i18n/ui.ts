@@ -5,7 +5,7 @@ export const defaultLang = 'es';
 //   <página>.title                          → h1 de un solo tono
 //   <página>.title.solid / .title.outline   → h1 a dos tonos (parte sólida + contorno)
 // Toda clave nueva va en `es` Y en `en`: t() solo acepta claves de `es`.
-// Aquí solo va texto de interfaz; el contenido (bio, stack, experiencia...) vive en cada página.
+// Aquí solo va texto de interfaz; el contenido (bio, stack, experiencia...) vive en src/data/.
 
 export const ui = {
   es: {
@@ -21,14 +21,14 @@ export const ui = {
     // ── Inicio ──
     'home.meta.title':       'Alejandro Albert Gramaje — Portfolio',
     'home.meta.description': 'Portfolio de Alejandro Albert Gramaje, Ingeniería de Computadores.',
-    'home.role':             'Graduado en Ingeniería Informática por la Universidad Politécnica de Valencia',
+    'home.role':             'Graduado en Ingeniería Informática por la Universitat Politècnica de València',
     'home.code.label':       'Fragmento de código Rust que describe la arquitectura del sistema',
 
-    // ── Sobre mí ── (el h1 conserva "ABOUT": decisión de texto pendiente)
+    // ── Sobre mí ── (el espacio entre palabras va al final de la parte sólida)
     'about.meta.title':       'Sobre mí — Alejandro Albert Gramaje',
     'about.meta.description': 'Sobre Alejandro Albert Gramaje — Ingeniería de Computadores.',
-    'about.title.solid':      'AB',
-    'about.title.outline':    'OUT',
+    'about.title.solid':      'SOBRE ',
+    'about.title.outline':    'MÍ',
     'about.sub':              'Ingeniería de Computadores · Valencia, España',
     'about.bio':              'SOBRE MÍ',
     'about.stack':            'STACK TÉCNICO',
@@ -45,11 +45,11 @@ export const ui = {
     'exp.certs':            'CERTIFICACIONES',
     'exp.inprogress':       'En curso',
 
-    // ── Proyectos (listado) ── (el h1 conserva "PROJECTS": decisión de texto pendiente)
+    // ── Proyectos (listado) ──
     'proj.meta.title':       'Proyectos — Alejandro Albert Gramaje',
     'proj.meta.description': 'Proyectos de Alejandro Albert Gramaje — infraestructura, automatización y sistemas.',
-    'proj.title.solid':      'PROJ',
-    'proj.title.outline':    'ECTS',
+    'proj.title.solid':      'PROYEC',
+    'proj.title.outline':    'TOS',
     'proj.sub':              'Infraestructura · Automatización · Sistemas',
     'proj.empty':            'Los proyectos están en camino.',
     'proj.soon':             'Vuelve pronto.',
@@ -100,7 +100,7 @@ export const ui = {
     // ── Home ──
     'home.meta.title':       'Alejandro Albert Gramaje — Portfolio',
     'home.meta.description': 'Portfolio of Alejandro Albert Gramaje, Computer Engineering.',
-    'home.role':             'Graduated in Computer Engineering from the Polytechnic University of Valencia',
+    'home.role':             'Graduated in Computer Engineering from the Universitat Politècnica de València',
     'home.code.label':       'Rust code snippet describing the system architecture',
 
     // ── About ──
