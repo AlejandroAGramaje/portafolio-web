@@ -64,22 +64,22 @@ const certifications = [
 ---
 
 <BaseLayout
-  title="Experience — Alejandro Albert Gramaje"
-  description="Work experience, education and certifications."
+  title={t('exp.meta.title')}
+  description={t('exp.meta.description')}
 >
   <div class="page">
 
     <!-- ── Cabecera estilo Stitch ── -->
     <div class="page-header">
       <div class="header-left">
-        <h1 class="page-title">EXPERIENCE</h1>
+        <h1 class="page-title">{t('exp.title')}</h1>
         <div class="title-accent"></div>
       </div>
       <div class="header-divider"></div>
       <p class="header-tagline">
-        Building reliable systems<br />
-        and infrastructure that works.<br />
-        Function rules.
+        {t('exp.tagline.1')}<br />
+        {t('exp.tagline.2')}<br />
+        {t('exp.tagline.3')}
       </p>
     </div>
     <div class="header-rule"></div>
@@ -88,7 +88,7 @@ const certifications = [
 
       <!-- ── EDUCATION ── -->
       <div class="block">
-        <div class="section-btn">EDUCATION</div>
+        <div class="section-btn">{t('exp.education')}</div>
 
         <div class="edu-list">
           {education.map(entry => (
@@ -96,7 +96,7 @@ const certifications = [
               <span class="edu-inst">{entry.institution}</span>
               <div class="edu-center">
                 <span class="edu-degree">{entry.degree}</span>
-                {entry.inProgress && <span class="badge-inline">In progress</span>}
+                {entry.inProgress && <span class="badge-inline">{t('exp.inprogress')}</span>}
               </div>
               <span class="edu-location">{entry.location}</span>
             </div>
@@ -106,7 +106,7 @@ const certifications = [
 
       <!-- ── WORK EXPERIENCE ── -->
       <div class="block">
-        <div class="section-btn">WORK EXPERIENCE</div>
+        <div class="section-btn">{t('exp.work')}</div>
 
         {workExperience.map(entry => (
           <div class="work-card">
@@ -127,7 +127,7 @@ const certifications = [
 
       <!-- ── CERTIFICATIONS ── -->
       <div class="block">
-        <div class="section-btn">CERTIFICATIONS</div>
+        <div class="section-btn">{t('exp.certs')}</div>
 
         <div class="certs-grid">
           {certifications.map(cert => (

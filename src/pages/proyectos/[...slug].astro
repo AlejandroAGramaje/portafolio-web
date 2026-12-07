@@ -3,6 +3,9 @@
 // Molde para TODOS los artículos en español: se ejecuta una vez por artículo.
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('es');
 
 // ── 1. ¿Qué páginas hay que fabricar? ──────────────────────────
 // Astro llama a esta función al construir la web. Devuelve una lista:
@@ -50,7 +53,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
 
     <!-- ── Cabecera ── -->
     <div class="page-header">
-      <a href="/proyectos/" class="back">← PROYECTOS</a>
+      <a href="/proyectos/" class="back">{t('article.back')}</a>
       <h1 class="page-title">
         <span class="solid">{primera}</span>{' '}
         {resto.length > 0 && <span class="outline">{resto.join(' ')}</span>}
@@ -63,7 +66,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
       <!-- ── Navegación del proyecto (solo en el resumen y solo si hay artículos) ── -->
       {subarticulos.length > 0 && (
         <nav class="subnav">
-          <span class="subnav-label">EN ESTE PROYECTO</span>
+          <span class="subnav-label">{t('article.subnav')}</span>
           <ul class="subnav-list">
             {subarticulos.map((a) => (
               <li>

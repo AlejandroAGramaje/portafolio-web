@@ -1,13 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/utils';
 
 // Un único archivo estático (dist/404.html) para cualquier URL que no exista.
 // No sabemos el idioma de quien llega, así que mostramos los dos.
+const es = useTranslations('es');
+const en = useTranslations('en');
 ---
 
 <BaseLayout
-  title="404 — Página no encontrada · Page not found"
-  description="La página que buscas no existe. The page you are looking for does not exist."
+  title={`404 — ${es('notfound.sub')} · ${en('notfound.sub')}`}
+  description={`${es('notfound.meta.description')} ${en('notfound.meta.description')}`}
   noindex
 >
   <div class="page">
@@ -19,7 +22,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <span class="solid">40</span><span class="outline">4</span>
         </h1>
         <p class="page-sub">
-          Página no encontrada · <span lang="en">Page not found</span>
+          {es('notfound.sub')} · <span lang="en">{en('notfound.sub')}</span>
         </p>
       </div>
 
@@ -27,14 +30,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="blocks">
         <section class="block">
           <span class="block-tag">ES</span>
-          <p class="block-text">La página que buscas no existe o ha cambiado de sitio.</p>
-          <a href="/" class="block-link">VOLVER AL INICIO <span>→</span></a>
+          <p class="block-text">{es('notfound.text')}</p>
+          <a href="/" class="block-link">{es('notfound.back')} <span>→</span></a>
         </section>
 
         <section class="block" lang="en">
           <span class="block-tag">EN</span>
-          <p class="block-text">The page you are looking for doesn't exist or has moved.</p>
-          <a href="/en/" class="block-link">BACK TO HOME <span>→</span></a>
+          <p class="block-text">{en('notfound.text')}</p>
+          <a href="/en/" class="block-link">{en('notfound.back')} <span>→</span></a>
         </section>
       </div>
 

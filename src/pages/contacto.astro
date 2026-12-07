@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
 
-const lang = getLangFromUrl(Astro.url);
-const t    = useTranslations(lang);
+const t = useTranslations('es');
 
 const email    = 'alejandroagramaje@gmail.com';
 const github   = 'github.com/AlejandroAGramaje';
@@ -11,8 +10,8 @@ const linkedin = '/in/alejandroagramaje/';
 ---
 
 <BaseLayout
-  title="Contacto — Alejandro Albert Gramaje"
-  description="Ponte en contacto con Alejandro Albert Gramaje."
+  title={t('contact.meta.title')}
+  description={t('contact.meta.description')}
 >
   <div class="page">
     <div class="layout">
@@ -20,9 +19,9 @@ const linkedin = '/in/alejandroagramaje/';
       <!-- Cabecera arriba del todo -->
       <div class="page-header">
         <h1 class="page-title">
-          <span class="solid">CON</span><span class="outline">TACTO</span>
+          <span class="solid">{t('contact.title.solid')}</span><span class="outline">{t('contact.title.outline')}</span>
         </h1>
-        <p class="page-sub">Valencia, España · Abierto a trabajar</p>
+        <p class="page-sub">{t('contact.sub')}</p>
       </div>
 
       <!-- Info de contacto -->
@@ -38,7 +37,7 @@ const linkedin = '/in/alejandroagramaje/';
               </svg>
             </div>
             <div class="card-info">
-              <span class="card-label">EMAIL</span>
+              <span class="card-label">{t('contact.card.email')}</span>
               <span class="card-value">{email}</span>
             </div>
           </a>
@@ -50,7 +49,7 @@ const linkedin = '/in/alejandroagramaje/';
               </svg>
             </div>
             <div class="card-info">
-              <span class="card-label">GITHUB</span>
+              <span class="card-label">{t('contact.card.github')}</span>
               <span class="card-value">{github}</span>
             </div>
           </a>
@@ -64,7 +63,7 @@ const linkedin = '/in/alejandroagramaje/';
               </svg>
             </div>
             <div class="card-info">
-              <span class="card-label">LINKEDIN</span>
+              <span class="card-label">{t('contact.card.linkedin')}</span>
               <span class="card-value">linkedin.com{linkedin}</span>
             </div>
           </a>
@@ -81,17 +80,17 @@ const linkedin = '/in/alejandroagramaje/';
         <form class="form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
           <div class="field">
             <label class="field-label" for="name">{t('contact.name')}</label>
-            <input class="field-input" id="name" name="name" type="text" placeholder="Tu nombre" required />
+            <input class="field-input" id="name" name="name" type="text" placeholder={t('contact.name.placeholder')} required />
           </div>
 
           <div class="field">
             <label class="field-label" for="email-input">{t('contact.email')}</label>
-            <input class="field-input" id="email-input" name="email" type="email" placeholder="Tu email" required />
+            <input class="field-input" id="email-input" name="email" type="email" placeholder={t('contact.email.placeholder')} required />
           </div>
 
           <div class="field">
             <label class="field-label" for="message">{t('contact.msg')}</label>
-            <textarea class="field-input field-textarea" id="message" name="message" placeholder="Escribe aquí..." required rows="5"></textarea>
+            <textarea class="field-input field-textarea" id="message" name="message" placeholder={t('contact.msg.placeholder')} required rows="5"></textarea>
           </div>
 
           <button class="submit-btn" type="submit">

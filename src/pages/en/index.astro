@@ -22,8 +22,8 @@ const rustCode = `<span class="kw">struct</span> <span class="ty">System</span> 
 ---
 
 <BaseLayout
-  title="Alejandro Albert Gramaje — Portfolio"
-  description="Portfolio of Alejandro Albert Gramaje, Computer Engineering."
+  title={t('home.meta.title')}
+  description={t('home.meta.description')}
 >
   <section class="hero">
 
@@ -36,7 +36,7 @@ const rustCode = `<span class="kw">struct</span> <span class="ty">System</span> 
       <p class="role">{t('home.role')}</p>
     </div>
 
-    <div class="terminal" role="img" aria-label="Rust code snippet describing the system architecture">
+    <div class="terminal" role="img" aria-label={t('home.code.label')}>
       <div class="terminal-bar" aria-hidden="true">
         <span class="dot red"></span>
         <span class="dot yellow"></span>

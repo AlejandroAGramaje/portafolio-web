@@ -1,6 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('es');
 
 // Obtiene todos los proyectos ordenados por el campo "order"
 const proyectos = (await getCollection('proyectos', ({ data }) => import.meta.env.DEV || !data.draft))
@@ -19,17 +22,17 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
 ---
 
 <BaseLayout
-  title="Proyectos — Alejandro Albert Gramaje"
-  description="Proyectos de Alejandro Albert Gramaje — infraestructura, automatización y sistemas."
+  title={t('proj.meta.title')}
+  description={t('proj.meta.description')}
 >
   <div class="page">
 
     <!-- ── Cabecera ── -->
     <div class="page-header">
       <h1 class="page-title">
-        <span class="solid">PROJ</span><span class="outline">ECTS</span>
+        <span class="solid">{t('proj.title.solid')}</span><span class="outline">{t('proj.title.outline')}</span>
       </h1>
-      <p class="page-sub">Infraestructura · Automatización · Sistemas</p>
+      <p class="page-sub">{t('proj.sub')}</p>
     </div>
 
     <div class="content">
@@ -39,8 +42,8 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
         <div class="empty">
           <span class="empty-num">#</span>
           <p class="empty-text">
-            Los proyectos están en camino.<br />
-            Vuelve pronto.
+            {t('proj.empty')}<br />
+            {t('proj.soon')}
           </p>
         </div>
       ) : (
@@ -59,7 +62,7 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
                 </div>
                 {tieneDetalle(featured.id) && (
                   <a href={`/proyectos/${featured.id}/`} class="card-link">
-                    SABER MÁS <span>→</span>
+                    {t('proj.more')} <span>→</span>
                   </a>
                 )}
               </div>
@@ -67,11 +70,11 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
                 <p class="card-desc">{featured.data.description}</p>
                 <div class="card-links">
                   <a href={featured.data.github} class="card-link" target="_blank" rel="noopener noreferrer">
-                    GITHUB <span>→</span>
+                    {t('proj.github')} <span>→</span>
                   </a>
                   {featured.data.demo && (
                     <a href={featured.data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
-                      DEMO <span>→</span>
+                      {t('proj.demo')} <span>→</span>
                     </a>
                   )}
                 </div>
@@ -87,7 +90,7 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
                 <h2 class="card-title">{p.data.title}</h2>
                 {tieneDetalle(p.id) && (
                   <a href={`/proyectos/${p.id}/`} class="card-link">
-                    SABER MÁS <span>→</span>
+                    {t('proj.more')} <span>→</span>
                   </a>
                 )}
               </div>
@@ -99,11 +102,11 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
               </div>
               <div class="card-links">
                 <a href={p.data.github} class="card-link" target="_blank" rel="noopener noreferrer">
-                  GITHUB <span>→</span>
+                  {t('proj.github')} <span>→</span>
                 </a>
                 {p.data.demo && (
                   <a href={p.data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
-                    DEMO <span>→</span>
+                    {t('proj.demo')} <span>→</span>
                   </a>
                 )}
               </div>

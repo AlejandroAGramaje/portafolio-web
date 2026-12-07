@@ -22,8 +22,8 @@ const rustCode = `<span class="kw">struct</span> <span class="ty">System</span> 
 ---
 
 <BaseLayout
-  title="Alejandro Albert Gramaje — Portfolio"
-  description="Portfolio de Alejandro Albert Gramaje, Ingeniería de Computadores."
+  title={t('home.meta.title')}
+  description={t('home.meta.description')}
 >
   <section class="hero">
 
@@ -39,7 +39,7 @@ const rustCode = `<span class="kw">struct</span> <span class="ty">System</span> 
     </div>
 
     <!-- Ventana de terminal con código Rust -->
-    <div class="terminal" role="img" aria-label="Fragmento de código Rust que describe la arquitectura del sistema">
+    <div class="terminal" role="img" aria-label={t('home.code.label')}>
       <div class="terminal-bar" aria-hidden="true">
         <span class="dot red"></span>
         <span class="dot yellow"></span>

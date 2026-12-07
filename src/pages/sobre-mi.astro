@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/utils';
+
+const t = useTranslations('es');
 
 // ── BIO — reemplaza estos párrafos con tu texto real ─────────
 const bio = [
@@ -21,17 +24,17 @@ const stack = [
 ---
 
 <BaseLayout
-  title="Sobre mí — Alejandro Albert Gramaje"
-  description="Sobre Alejandro Albert Gramaje — Ingeniería de Computadores."
+  title={t('about.meta.title')}
+  description={t('about.meta.description')}
 >
   <div class="page">
 
     <!-- ── Cabecera ── -->
     <div class="page-header">
       <h1 class="page-title">
-        <span class="solid">AB</span><span class="outline">OUT</span>
+        <span class="solid">{t('about.title.solid')}</span><span class="outline">{t('about.title.outline')}</span>
       </h1>
-      <p class="page-sub">Ingeniería de Computadores · Valencia, España</p>
+      <p class="page-sub">{t('about.sub')}</p>
     </div>
     <div class="header-rule"></div>
 
@@ -40,7 +43,7 @@ const stack = [
       <!-- ── Bio ── -->
       <div class="block">
         <div class="block-label">
-          <span>SOBRE MÍ</span>
+          <span>{t('about.bio')}</span>
           <div class="label-line"></div>
         </div>
 
@@ -54,7 +57,7 @@ const stack = [
       <!-- ── Stack técnico ── -->
       <div class="block">
         <div class="block-label">
-          <span>STACK TÉCNICO</span>
+          <span>{t('about.stack')}</span>
           <div class="label-line"></div>
         </div>
 
