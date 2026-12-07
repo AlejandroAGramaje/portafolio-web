@@ -1,0 +1,207 @@
+---
+// Tarjeta de un proyecto para el listado (/proyectos/ y /en/projects/).
+// Dos variantes:
+//   - normal:    número, título y "ver más" arriba; descripción, stack y enlaces debajo.
+//   - destacada: ocupa toda la fila, en dos columnas (izquierda datos, derecha descripción y enlaces).
+import { useTranslations, type Lang } from '../i18n/utils';
+import { descripcion, rutaProyectos, type Proyecto } from '../lib/content';
+
+interface Props {
+  proyecto: Proyecto;
+  lang: Lang;
+  featured?: boolean;   // true = variante destacada
+  conDetalle: boolean;  // true = existe página de detalle → se pinta el enlace "ver más"
+}
+
+const { proyecto, lang, featured = false, conDetalle } = Astro.props;
+const t = useTranslations(lang);
+
+const { data } = proyecto;
+const num = `#${String(data.order).padStart(2, '0')}`;   // 1 → "#01"
+const urlDetalle = `${rutaProyectos(lang)}${proyecto.id}/`;
+const desc = descripcion(proyecto, lang);
+---
+
+{/* Ojo: el <div> va fuera de la condición a propósito. Si la raíz del componente
+    fuera directamente una expresión {...}, el compilador de Astro quitaría los
+    espacios del texto de los enlaces ("SABER MÁS →" quedaría "SABER MÁS→"). */}
+<div class:list={['card', featured && 'card--featured']}>
+  {featured ? (
+    <>
+      <div class="card-left">
+        <span class="card-num">{num}</span>
+        <h2 class="card-title">{data.title}</h2>
+        <div class="card-pills">
+          {data.stack.map(item => (
+            <span class="pill">{item}</span>
+          ))}
+        </div>
+        {conDetalle && (
+          <a href={urlDetalle} class="card-link">
+            {t('proj.more')} <span>→</span>
+          </a>
+        )}
+      </div>
+      <div class="card-right">
+        <p class="card-desc">{desc}</p>
+        <div class="card-links">
+          <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer">
+            {t('proj.github')} <span>→</span>
+          </a>
+          {data.demo && (
+            <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
+              {t('proj.demo')} <span>→</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </>
+  ) : (
+    <>
+      <div class="card-top">
+        <span class="card-num">{num}</span>
+        <h2 class="card-title">{data.title}</h2>
+        {conDetalle && (
+          <a href={urlDetalle} class="card-link">
+            {t('proj.more')} <span>→</span>
+          </a>
+        )}
+      </div>
+      <p class="card-desc">{desc}</p>
+      <div class="card-pills">
+        {data.stack.map(item => (
+          <span class="pill">{item}</span>
+        ))}
+      </div>
+      <div class="card-links">
+        <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer">
+          {t('proj.github')} <span>→</span>
+        </a>
+        {data.demo && (
+          <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
+            {t('proj.demo')} <span>→</span>
+          </a>
+        )}
+      </div>
+    </>
+  )}
+</div>
+
+<style>
+  /* ── Tarjeta base ── */
+  .card {
+    border: 1.5px solid var(--text);
+    padding: 28px 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(17, 16, 9, 0.1);
+  }
+
+  /* ── Tarjeta destacada: ocupa toda la fila, layout horizontal ── */
+  .card--featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 56px;
+    align-items: center;
+  }
+
+  .card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-left: 1.5px solid rgba(17, 16, 9, 0.12);
+    padding-left: 56px;
+  }
+
+  .card-top {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Número del proyecto — mismo estilo que year-badge en Experience */
+  .card-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .card-title {
+    font-family: var(--font-sans);
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .card--featured .card-title {
+    font-size: clamp(22px, 3vw, 32px);
+  }
+
+  .card-desc {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.7;
+  }
+
+  /* Pills de stack */
+  .card-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 3px 10px;
+  }
+
+  /* Links GitHub / Demo */
+  .card-links {
+    display: flex;
+    gap: 24px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .card-link {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s ease;
+  }
+
+  .card-link:hover {
+    color: var(--text);
+  }
+</style>

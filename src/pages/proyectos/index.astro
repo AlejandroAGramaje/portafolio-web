@@ -1,24 +1,21 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
 import { useTranslations } from '../../i18n/utils';
+import { getProyectos, getProyectosConDetalle } from '../../lib/content';
 
 const t = useTranslations('es');
 
 // Obtiene todos los proyectos ordenados por el campo "order"
-const proyectos = (await getCollection('proyectos', ({ data }) => import.meta.env.DEV || !data.draft))
-  .sort((a, b) => a.data.order - b.data.order);
+const proyectos = await getProyectos();
 
 // Separa el proyecto destacado del resto
 const featured  = proyectos.find(p => p.data.featured);
 const rest      = proyectos.filter(p => !p.data.featured);
 
-const getDesc = (p: any) => p.data.description;
-
 // Proyectos que tienen página de detalle (existe articulos/es/<proyecto>/index.md)
-const articulos = await getCollection('articulos', (a) => a.id.startsWith('es/'));
-const conDetalle = new Set(articulos.map((a) => a.id));
-const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
+const conDetalle = await getProyectosConDetalle('es');
 ---
 
 <BaseLayout
@@ -28,12 +25,11 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
   <div class="page">
 
     <!-- ── Cabecera ── -->
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="solid">{t('proj.title.solid')}</span><span class="outline">{t('proj.title.outline')}</span>
-      </h1>
-      <p class="page-sub">{t('proj.sub')}</p>
-    </div>
+    <PageHeader
+      solid={t('proj.title.solid')}
+      outline={t('proj.title.outline')}
+      sub={t('proj.sub')}
+    />
 
     <div class="content">
 
@@ -51,66 +47,12 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
 
           {/* Proyecto destacado — ocupa toda la fila */}
           {featured && (
-            <div class="card card--featured">
-              <div class="card-left">
-                <span class="card-num">#{String(featured.data.order).padStart(2, '0')}</span>
-                <h2 class="card-title">{featured.data.title}</h2>
-                <div class="card-pills">
-                  {featured.data.stack.map(item => (
-                    <span class="pill">{item}</span>
-                  ))}
-                </div>
-                {tieneDetalle(featured.id) && (
-                  <a href={`/proyectos/${featured.id}/`} class="card-link">
-                    {t('proj.more')} <span>→</span>
-                  </a>
-                )}
-              </div>
-              <div class="card-right">
-                <p class="card-desc">{featured.data.description}</p>
-                <div class="card-links">
-                  <a href={featured.data.github} class="card-link" target="_blank" rel="noopener noreferrer">
-                    {t('proj.github')} <span>→</span>
-                  </a>
-                  {featured.data.demo && (
-                    <a href={featured.data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
-                      {t('proj.demo')} <span>→</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
+            <ProjectCard proyecto={featured} lang="es" featured conDetalle={conDetalle.has(featured.id)} />
           )}
 
           {/* Resto de proyectos — grid adaptable */}
           {rest.map(p => (
-            <div class="card">
-              <div class="card-top">
-                <span class="card-num">#{String(p.data.order).padStart(2, '0')}</span>
-                <h2 class="card-title">{p.data.title}</h2>
-                {tieneDetalle(p.id) && (
-                  <a href={`/proyectos/${p.id}/`} class="card-link">
-                    {t('proj.more')} <span>→</span>
-                  </a>
-                )}
-              </div>
-              <p class="card-desc">{getDesc(p)}</p>
-              <div class="card-pills">
-                {p.data.stack.map(item => (
-                  <span class="pill">{item}</span>
-                ))}
-              </div>
-              <div class="card-links">
-                <a href={p.data.github} class="card-link" target="_blank" rel="noopener noreferrer">
-                  {t('proj.github')} <span>→</span>
-                </a>
-                {p.data.demo && (
-                  <a href={p.data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
-                    {t('proj.demo')} <span>→</span>
-                  </a>
-                )}
-              </div>
-            </div>
+            <ProjectCard proyecto={p} lang="es" conDetalle={conDetalle.has(p.id)} />
           ))}
 
         </div>
@@ -125,41 +67,6 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
     min-height: 100vh;
   }
 
-  /* ── Cabecera ── */
-  .page-header {
-    max-width: var(--max-w);
-    margin: 0 auto;
-    padding: 148px var(--px) 48px;
-    border-bottom: 1.5px solid var(--text);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .page-title {
-    font-family: var(--font-sans);
-    font-size: clamp(64px, 10vw, 140px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 0.9;
-  }
-
-  .solid   { color: var(--text); }
-  .outline {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--text);
-    text-stroke: 2px var(--text);
-  }
-
-  .page-sub {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-
   /* ── Contenido ── */
   .content {
     max-width: var(--max-w);
@@ -167,128 +74,11 @@ const tieneDetalle = (id: string) => conDetalle.has(`es/${id}`);
     padding: 56px var(--px) 120px;
   }
 
-  /* ── Grid de proyectos ── */
+  /* ── Grid de proyectos (las tarjetas y su CSS están en ProjectCard) ── */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 16px;
-  }
-
-  /* ── Tarjeta base ── */
-  .card {
-    border: 1.5px solid var(--text);
-    padding: 28px 28px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 32px rgba(17, 16, 9, 0.1);
-  }
-
-  /* ── Tarjeta destacada: ocupa toda la fila, layout horizontal ── */
-  .card--featured {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 56px;
-    align-items: center;
-  }
-
-  .card-left {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .card-right {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    border-left: 1.5px solid rgba(17, 16, 9, 0.12);
-    padding-left: 56px;
-  }
-
-  .card-top {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  /* Número del proyecto — mismo estilo que year-badge en Experience */
-  .card-num {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-  }
-
-  .card-title {
-    font-family: var(--font-sans);
-    font-size: clamp(18px, 2vw, 22px);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--text);
-    line-height: 1.1;
-  }
-
-  .card--featured .card-title {
-    font-size: clamp(22px, 3vw, 32px);
-  }
-
-  .card-desc {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.7;
-    color: var(--text);
-    opacity: 0.7;
-  }
-
-  /* Pills de stack */
-  .card-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .pill {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text);
-    border: 1.5px solid var(--text);
-    padding: 3px 10px;
-  }
-
-  /* Links GitHub / Demo */
-  .card-links {
-    display: flex;
-    gap: 24px;
-    margin-top: auto;
-    padding-top: 4px;
-  }
-
-  .card-link {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: color 0.15s ease;
-  }
-
-  .card-link:hover {
-    color: var(--text);
   }
 
   /* ── Estado vacío ── */

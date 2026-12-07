@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { useTranslations } from '../i18n/utils';
 
 const t = useTranslations('es');
@@ -30,12 +31,11 @@ const stack = [
   <div class="page">
 
     <!-- ── Cabecera ── -->
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="solid">{t('about.title.solid')}</span><span class="outline">{t('about.title.outline')}</span>
-      </h1>
-      <p class="page-sub">{t('about.sub')}</p>
-    </div>
+    <PageHeader
+      solid={t('about.title.solid')}
+      outline={t('about.title.outline')}
+      sub={t('about.sub')}
+    />
     <div class="header-rule"></div>
 
     <div class="content">
@@ -85,40 +85,7 @@ const stack = [
     min-height: 100vh;
   }
 
-  /* ── Cabecera ── */
-  .page-header {
-    max-width: var(--max-w);
-    margin: 0 auto;
-    padding: 148px var(--px) 48px;
-    border-bottom: 1.5px solid var(--text);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .page-title {
-    font-family: var(--font-sans);
-    font-size: clamp(64px, 10vw, 140px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 0.9;
-  }
-
-  .solid  { color: var(--text); }
-  .outline {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--text);
-    text-stroke: 2px var(--text);
-  }
-
-  .page-sub {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.14em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
+  /* La cabecera y su CSS están en PageHeader */
 
   /* Regla bajo la cabecera — sin margen extra, la usa el border-bottom */
   .header-rule { display: none; }
