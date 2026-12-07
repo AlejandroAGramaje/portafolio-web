@@ -1,0 +1,185 @@
+---
+// Página completa de un artículo de proyecto (resumen o subartículo).
+// La usan los moldes src/pages/proyectos/[...slug].astro y src/pages/en/projects/[...slug].astro,
+// que solo deciden qué páginas generar y le pasan el artículo y el idioma.
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations, type Lang } from '../i18n/utils';
+import { getArticulos, slugDe, rutaProyectos, type Articulo } from '../lib/content';
+// Estilos del Markdown (h2, p, listas, código...): van sin scope, ver el propio archivo
+import '../styles/prose.css';
+
+interface Props {
+  articulo: Articulo;
+  lang: Lang;
+}
+
+const { articulo, lang } = Astro.props;
+const t = useTranslations(lang);
+const base = rutaProyectos(lang);   // '/proyectos/' o '/en/projects/'
+
+// render() convierte el Markdown en un componente <Content /> listo para pintar
+const { Content } = await render(articulo);
+
+const slug = slugDe(articulo.id, lang);   // 'portafolio-web' o 'portafolio-web/infra'
+const proyecto = slug.split('/')[0];      // siempre 'portafolio-web'
+const esResumen = !slug.includes('/');    // sin barra = página de resumen
+
+// En el resumen, buscamos los demás artículos del mismo proyecto.
+// La barra final en `<lang>/${proyecto}/` hace que el propio resumen NO entre.
+// Si todavía no hay ninguno, la lista queda vacía y no se pinta nada.
+const subarticulos = esResumen
+  ? (await getArticulos(lang))
+      .filter((a) => a.id.startsWith(`${lang}/${proyecto}/`))
+      .sort((a, b) => a.data.order - b.data.order)
+  : [];
+
+// Título a dos tonos, como el resto de la web:
+// primera palabra sólida, el resto en contorno. "Portafolio web" → "Portafolio" + "web"
+const [primera, ...resto] = articulo.data.title.split(' ');
+---
+
+<BaseLayout
+  title={`${articulo.data.title} — Alejandro Albert Gramaje`}
+  description={articulo.data.description}
+>
+  <div class="page">
+
+    <!-- ── Cabecera ── -->
+    {/* No usa PageHeader: el título es más pequeño, lleva un espacio entre las dos
+        partes y debajo va una descripción, no una línea en monoespaciada */}
+    <div class="page-header">
+      <a href={base} class="back">{t('article.back')}</a>
+      <h1 class="page-title">
+        <span class="solid">{primera}</span>{' '}
+        {resto.length > 0 && <span class="outline">{resto.join(' ')}</span>}
+      </h1>
+      <p class="page-desc">{articulo.data.description}</p>
+    </div>
+
+    <div class="content">
+
+      <!-- ── Navegación del proyecto (solo en el resumen y solo si hay artículos) ── -->
+      {subarticulos.length > 0 && (
+        <nav class="subnav">
+          <span class="subnav-label">{t('article.subnav')}</span>
+          <ul class="subnav-list">
+            {subarticulos.map((a) => (
+              <li>
+                <a href={`${base}${slugDe(a.id, lang)}/`} class="subnav-link">
+                  {a.data.title} <span>→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <!-- ── Cuerpo del Markdown ── -->
+      <article class="article">
+        <Content />
+      </article>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ── Página ── */
+  .page {
+    min-height: 100vh;
+  }
+
+  /* ── Cabecera (misma base que el listado de proyectos) ── */
+  .page-header {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 148px var(--px) 48px;
+    border-bottom: 1.5px solid var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .back {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    transition: color 0.15s ease;
+  }
+
+  .back:hover {
+    color: var(--text);
+  }
+
+  .page-title {
+    font-family: var(--font-sans);
+    font-size: clamp(48px, 8vw, 112px);   /* algo menor que en el listado: los títulos son más largos */
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  .solid   { color: var(--text); }
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--text);
+    text-stroke: 2px var(--text);
+  }
+
+  .page-desc {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 720px;
+  }
+
+  /* ── Contenido ── */
+  .content {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 56px var(--px) 120px;
+  }
+
+  /* ── Navegación del proyecto ── */
+  .subnav {
+    max-width: 720px;
+    border: 1.5px solid var(--text);
+    padding: 24px 28px;
+    margin-bottom: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .subnav-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+  }
+
+  .subnav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subnav-link {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .subnav-link:hover span {
+    margin-left: 4px;
+  }
+
+  /* El cuerpo del artículo (.article y lo que hay dentro) se estiliza en styles/prose.css */
+</style>

@@ -1,0 +1,57 @@
+---
+// Cabecera de página con el título a dos tonos: una parte sólida y otra en contorno.
+// La usan proyectos y sobre mí (ES y EN), que comparten exactamente el mismo diseño.
+// Contacto, 404, experiencia y los artículos tienen una cabecera distinta y no la usan.
+interface Props {
+  solid: string;     // parte del título en color sólido
+  outline?: string;  // parte del título en contorno (opcional)
+  sub?: string;      // línea pequeña en monoespaciada bajo el título (opcional)
+}
+
+const { solid, outline, sub } = Astro.props;
+---
+
+<div class="page-header">
+  {/* Hueco para extras encima del título (p. ej. un enlace "← volver") */}
+  <slot />
+  <h1 class="page-title">
+    <span class="solid">{solid}</span>{outline && <span class="outline">{outline}</span>}
+  </h1>
+  {sub && <p class="page-sub">{sub}</p>}
+</div>
+
+<style>
+  .page-header {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 148px var(--px) 48px;
+    border-bottom: 1.5px solid var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .page-title {
+    font-family: var(--font-sans);
+    font-size: clamp(64px, 10vw, 140px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+
+  .solid   { color: var(--text); }
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--text);
+    text-stroke: 2px var(--text);
+  }
+
+  .page-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+</style>

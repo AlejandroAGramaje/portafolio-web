@@ -1,0 +1,84 @@
+/* ─── Prosa: cuerpo de los artículos en Markdown ─────────────
+   El HTML del Markdown lo genera <Content />, no un componente, así que
+   los estilos con scope no le llegarían. Por eso viven en este archivo
+   normal (sin scope), importado desde ProjectArticle.astro.
+   Todo cuelga de .article, así que solo afecta a lo que hay DENTRO del artículo.
+   Ojo: global.css pone margin y padding a 0 en todo, así que los espacios
+   se definen aquí. */
+
+.article {
+  max-width: 720px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.article h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 56px 0 16px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--text);
+}
+
+.article h3 {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 36px 0 12px;
+}
+
+.article p {
+  margin-bottom: 20px;
+}
+
+.article ul,
+.article ol {
+  margin-bottom: 20px;
+  padding-left: 24px;
+}
+
+.article li {
+  margin-bottom: 8px;
+}
+
+/* Gana a la regla "a" de global.css (más específica: clase + etiqueta) */
+.article a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  border: 1.5px solid var(--text);
+  padding: 1px 6px;
+}
+
+/* Bloques de código: Astro les pone colores propios (Shiki) con estilo en línea;
+   aquí solo damos espacio, borde y scroll horizontal */
+.article pre {
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border: 1.5px solid var(--text);
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* El código dentro de un bloque no lleva el borde del código en línea */
+.article pre code {
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.article blockquote {
+  margin-bottom: 20px;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--text);
+  color: var(--text-muted);
+}
