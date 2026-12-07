@@ -22,7 +22,7 @@ const base = rutaProyectos(lang);   // '/proyectos/' o '/en/projects/'
 const { Content } = await render(articulo);
 
 const slug = slugDe(articulo.id, lang);   // 'portafolio-web' o 'portafolio-web/infra'
-const proyecto = slug.split('/')[0];      // siempre 'portafolio-web'
+const proyecto = slug.split('/')[0];      // id del proyecto, p. ej. 'portafolio-web'
 const esResumen = !slug.includes('/');    // sin barra = página de resumen
 
 // En el resumen, buscamos los demás artículos del mismo proyecto.

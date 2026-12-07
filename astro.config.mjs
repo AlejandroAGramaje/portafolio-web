@@ -5,7 +5,7 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://example.com', // ← cámbialo por tu URL de Vercel cuando la tengas
+	site: 'https://example.com', // Placeholder: poner el dominio real cuando se decida (se usa en el sitemap)
 	integrations: [sitemap()],
 	trailingSlash: 'always',
 	i18n: {

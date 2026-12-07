@@ -24,7 +24,8 @@ export function pick(value: Texto, lang: Lang): string {
   return typeof value === 'string' ? value : value[lang];
 }
 
-// Mapa ES → EN (ajusta los paths españoles a los nombres reales de tus archivos)
+// Mapa ES → EN de las páginas fijas, con barra final (así son las URLs de la build y de nginx).
+// Las rutas con slug (/proyectos/<slug>/) no van aquí: se resuelven por prefijo más abajo.
 const routes: Record<string, string> = {
   '/':             '/en/',
   '/sobre-mi/':    '/en/about/',

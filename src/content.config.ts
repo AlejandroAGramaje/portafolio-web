@@ -1,27 +1,31 @@
-// ── Colección nueva: Proyectos ────────────────────────────────
+// Colecciones de contenido (Markdown). Las funciones para leerlas están en src/lib/content.ts.
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 
-// -- Archivador  1
+// ── Proyectos ─────────────────────────────────────────────────
+// Un archivo por proyecto en src/content/proyectos/. Solo se usa el frontmatter:
+// alimenta las tarjetas del listado (/proyectos/ y /en/projects/).
 const proyectos = defineCollection({
   loader: glob({ base: './src/content/proyectos', pattern: '*.{md,mdx}' }),
   schema: z.object({
     title:          z.string(),
     description:    z.string(),
-    description_en: z.string().optional(), // ← campo nuevo
+    description_en: z.string().optional(), // si falta, la versión EN usa `description`
     stack:          z.array(z.string()),
     github:         z.string().url(),
     demo:           z.string().url().optional(),
-    featured:       z.boolean().default(false),
+    featured:       z.boolean().default(false), // solo uno: el primero según `order` va destacado
     order:          z.number().default(99),
-    draft:          z.boolean().default(false),
+    draft:          z.boolean().default(false), // true = solo se ve en `npm run dev`, no en la build
   }),
 });
- 
 
-// -- Archivador 2
 
+// ── Artículos ─────────────────────────────────────────────────
+// Páginas de detalle de cada proyecto: articulos/<lang>/<proyecto>/*.md.
+// index.md es el resumen (/proyectos/<proyecto>/); el resto, subartículos.
+// Los renderizan los moldes [...slug].astro mediante ProjectArticle.
 const articulos = defineCollection({
   loader: glob({base: './src/content/articulos', pattern: '**/*.md'}),
   schema: z.object({
