@@ -5,7 +5,7 @@ import { useTranslations } from '../../../i18n/utils';
 
 const t = useTranslations('en');
 
-const proyectos = (await getCollection('proyectos'))
+const proyectos = (await getCollection('proyectos', ({ data }) => import.meta.env.DEV || !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
 
 const featured = proyectos.find(p => p.data.featured);
