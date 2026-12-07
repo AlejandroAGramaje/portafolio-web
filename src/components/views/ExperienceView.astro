@@ -1,0 +1,402 @@
+---
+// "Experiencia" (ES y EN). Las páginas experiencia.astro y en/experience.astro solo la llaman con su idioma.
+// El contenido (formación, experiencia laboral y certificaciones) está en src/data/experience.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations, pick, type Lang } from '../../i18n/utils';
+import { education, workExperience, certifications } from '../../data/experience';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  title={t('exp.meta.title')}
+  description={t('exp.meta.description')}
+>
+  <div class="page">
+
+    <!-- ── Cabecera estilo Stitch ── -->
+    <div class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">{t('exp.title')}</h1>
+        <div class="title-accent"></div>
+      </div>
+      <div class="header-divider"></div>
+      <p class="header-tagline">
+        {t('exp.tagline.1')}<br />
+        {t('exp.tagline.2')}<br />
+        {t('exp.tagline.3')}
+      </p>
+    </div>
+    <div class="header-rule"></div>
+
+    <div class="content">
+
+      <!-- ── Formación ── -->
+      <div class="block">
+        <div class="section-btn">{t('exp.education')}</div>
+
+        <div class="edu-list">
+          {education.map(entry => (
+            <div class="edu-row">
+              <span class="edu-inst">{pick(entry.institution, lang)}</span>
+              <div class="edu-center">
+                <span class="edu-degree">{pick(entry.degree, lang)}</span>
+                {entry.inProgress && <span class="badge-inline">{t('exp.inprogress')}</span>}
+              </div>
+              <span class="edu-location">{pick(entry.location, lang)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- ── Experiencia laboral ── -->
+      <div class="block">
+        <div class="section-btn">{t('exp.work')}</div>
+
+        {workExperience.map(entry => (
+          <div class="work-card">
+            <div class="work-card-header">
+              <div class="work-card-left">
+                <span class="year-badge">{entry.year}</span>
+                <h2 class="work-title">{pick(entry.title, lang)}</h2>
+              </div>
+              <span class="company-badge">{entry.company}</span>
+            </div>
+            <p class="work-desc">{pick(entry.description, lang)}</p>
+            <div class="tags">
+              {entry.tags.map(tag => <span class="tag">{tag}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- ── Certificaciones ── -->
+      <div class="block">
+        <div class="section-btn">{t('exp.certs')}</div>
+
+        <div class="certs-grid">
+          {certifications.map(cert => (
+            <a href={cert.url} class="cert-card" target="_blank" rel="noopener noreferrer">
+              <div class="cert-left">
+                <div class="cert-name">{cert.name}</div>
+                <div class="cert-issuer">{cert.issuer} · {cert.id}</div>
+              </div>
+              <div class="cert-icon" aria-hidden="true">→</div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ── Página ── */
+  .page {
+    min-height: 100vh;
+  }
+
+  /* ── Cabecera ── */
+  .page-header {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 148px var(--px) 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.5px 280px;
+    gap: 0 48px;
+    align-items: center;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .page-title {
+    font-family: var(--font-sans);
+    font-size: clamp(56px, 9vw, 120px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: var(--text);
+  }
+
+  /* Línea de acento bajo el título — usa el rosa decorativo de la home */
+  .title-accent {
+    width: 220px;
+    height: 7px;
+    background-color: var(--deco-pink);
+  }
+
+  /* Separador vertical entre título y tagline */
+  .header-divider {
+    width: 1.5px;
+    height: 80px;
+    background-color: var(--text);
+    opacity: 0.25;
+    justify-self: center;
+  }
+
+  .header-tagline {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--text);
+    text-align: right;
+  }
+
+  /* Regla horizontal bajo la cabecera */
+  .header-rule {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    height: 1.5px;
+    background-color: var(--text);
+    opacity: 0.15;
+    margin-left: var(--px);
+    margin-right: var(--px);
+  }
+
+  /* ── Contenido ── */
+  .content {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 56px var(--px) 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  /* ── Bloque ── */
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Botón de sección — negro relleno, igual que RESUME en el header */
+  .section-btn {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 10px 20px;
+    width: fit-content;
+  }
+
+  /* ── Formación: filas simples ── */
+  .edu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1.5px solid var(--text);
+    opacity: 0.9;
+  }
+
+  .edu-row {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 0 32px;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(17, 16, 9, 0.12);
+  }
+
+  .edu-row:last-child {
+    border-bottom: none;
+  }
+
+  .edu-inst {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .edu-center {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .edu-degree {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .badge-inline {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 2px 8px;
+    flex-shrink: 0;
+  }
+
+  .edu-location {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-align: right;
+  }
+
+  /* ── Tarjetas de trabajo ── */
+  .work-card {
+    border: 1.5px solid var(--text);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .work-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .work-card-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Badge del año — negro relleno */
+  .year-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+
+  .work-title {
+    font-family: var(--font-sans);
+    font-size: clamp(16px, 2vw, 20px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  /* Badge de empresa — solo borde */
+  .company-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 4px 12px;
+    white-space: nowrap;
+  }
+
+  .work-desc {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.7;
+    max-width: 640px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text);
+    border: 1.5px solid var(--text);
+    padding: 3px 10px;
+  }
+
+  /* ── Certificaciones ── */
+  .certs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .cert-card {
+    border: 1.5px solid var(--text);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: background-color 0.2s ease;
+    text-decoration: none;  /* ← quita el subrayado de enlace */
+    cursor: pointer;        /* ← cambia el cursor al pasar */
+  }
+
+
+  .cert-card:hover {
+    background-color: var(--text);
+  }
+
+  .cert-card:hover .cert-name,
+  .cert-card:hover .cert-issuer,
+  .cert-card:hover .cert-icon {
+    color: var(--bg);
+  }
+
+  .cert-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cert-name {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    transition: color 0.2s ease;
+  }
+
+  .cert-issuer {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .cert-icon {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+  }
+</style>
