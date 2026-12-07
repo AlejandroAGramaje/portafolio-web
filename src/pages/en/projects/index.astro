@@ -18,13 +18,13 @@ const tieneDetalle = (id: string) => conDetalle.has(`en/${id}`);
 ---
 
 <BaseLayout
-  title="Projects — Alejandro Albert Gramaje"
-  description="Projects by Alejandro Albert Gramaje — infrastructure, automation and systems."
+  title={t('proj.meta.title')}
+  description={t('proj.meta.description')}
 >
   <div class="page">
     <div class="page-header">
       <h1 class="page-title">
-        <span class="solid">PROJ</span><span class="outline">ECTS</span>
+        <span class="solid">{t('proj.title.solid')}</span><span class="outline">{t('proj.title.outline')}</span>
       </h1>
       <p class="page-sub">{t('proj.sub')}</p>
     </div>
