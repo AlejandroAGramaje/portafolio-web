@@ -6,4 +6,5 @@ stack: ["Docker", "Kubernetes", "Bash"]
 github: "https://d.com/tuusuario/proyecto"
 featured: false
 order: 3
+draft: true
 ---

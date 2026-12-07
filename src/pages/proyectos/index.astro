@@ -3,12 +3,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 // Obtiene todos los proyectos ordenados por el campo "order"
-const proyectos = (await getCollection('proyectos'))
+const proyectos = (await getCollection('proyectos', ({ data }) => import.meta.env.DEV || !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
 
 // Separa el proyecto destacado del resto
 const featured  = proyectos.find(p => p.data.featured);
-const rest       = proyectos.filter(p => !p.data.featured);
+const rest      = proyectos.filter(p => !p.data.featured);
 
 const getDesc = (p: any) => p.data.description;
 
