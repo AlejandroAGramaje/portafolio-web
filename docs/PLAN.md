@@ -1,71 +1,76 @@
 # Plan de despliegue: portafolio en servidor casero
 
-Objetivo: cada push a `main` construye una imagen Docker (Astro estático servido por nginx) y la despliega automáticamente en el servidor de casa, al que GitHub Actions accede vía Tailscale.
+Objetivo: cada versión nueva en `main` construye una imagen Docker (Astro estático servido por nginx), la publica en GHCR y la despliega automáticamente en el servidor de casa, al que GitHub Actions accede vía Tailscale.
 
 ```text
-push a main ──► GitHub Actions ──► build imagen ──► push a GHCR
-                      │
-                      └─► se une al tailnet (nodo efímero) ──► ssh al servidor
-                                                                 └─► docker compose pull && up -d
+push a main ──► build ──► release (semantic-release) ──► ¿versión nueva? ──► image (GHCR) ──► deploy
+                                                                                               │
+              runner se une al tailnet (nodo efímero) ──► DOCKER_HOST=ssh://<usuario-deploy>@<servidor>
+                                                          └─► docker compose -f infra/compose.yml pull && up -d --wait
 ```
 
 ## Forma de trabajo
 
-- **Trunk-Based Development**: una única rama troncal, `main`. Commits directos a `main` o, como mucho, ramas de vida muy corta mergeadas por PR.
-- **Conventional Commits** obligatorios: de ellos depende el versionado (fase 2). Cada `feat:`/`fix:` en `main` es una versión nueva y un despliegue.
+- **Trunk-Based Development**: una única rama troncal, `main`. Ramas de vida muy corta mergeadas por PR.
+- **Conventional Commits** obligatorios: de ellos depende el versionado (fase 2). Cada `feat:`/`fix:` en `main` es una versión nueva y un despliegue; `chore:`/`docs:`/`ci:`/`refactor:` no publican.
 - El job `build` del CI es la red de seguridad: si falla, no se crea versión ni imagen.
 - Trabajo a medias en `main`: no enlazarlo desde la navegación hasta que esté listo.
+- Ningún dato del servidor en el repo (es público): ni IPs, ni nombres de máquina/tailnet, ni usuarios, rutas o puertos SSH. Todo eso va en secrets de GitHub; en la documentación se usan marcadores (`<servidor>`, `<usuario-deploy>`, `<tag-ci>`…).
 
 ## Decisiones abiertas
 
 - [ ] **Exposición pública**: solo dentro del tailnet, Tailscale Funnel o dominio propio (túnel / reverse proxy). Determina el `site` de `astro.config.mjs`.
-- [x] **Visibilidad de la imagen en GHCR**: **privada**. El servidor necesita `docker login ghcr.io` con un token de solo lectura de paquetes.
+- [x] **Visibilidad de la imagen en GHCR**: **privada**. El deploy hace `docker login ghcr.io` en el runner con el `GITHUB_TOKEN` del workflow (`packages: read`); el servidor no guarda ningún token.
 
 ## Fase 0 — Preparación
 
-- [ ] Definir la URL final y actualizar `site` en `astro.config.mjs`.
-- [ ] Verificar que `npm run build` pasa en local.
+- [ ] Definir la URL final y actualizar `site` en `astro.config.mjs` (depende de la exposición pública).
+- [x] Verificar que `npm run build` pasa (lo comprueba el job `build` del CI en cada PR).
 
 ## Fase 1 — Dockerizar
 
-- [ ] `Dockerfile` de una sola etapa (nginx) que copia `dist/`: el build de Astro lo hace el pipeline en el mismo job, justo antes del `docker build`. En local: `npm run build` antes de `docker build`.
-- [ ] Configuración de nginx: gzip, caché larga para `/_astro/*` (assets con hash), sin caché para HTML, página 404, cabeceras de seguridad básicas.
-- [ ] `.dockerignore` en modo lista blanca: ignorar todo salvo `dist` y la config de nginx.
-- [ ] `compose.yaml` con el servicio web, política de reinicio y healthcheck.
-- [ ] Probar en local con `docker compose up --build`.
+- [x] `Dockerfile` de una sola etapa (`nginx:stable-alpine`) que copia `dist/`: el build de Astro lo hace el pipeline en el mismo job, justo antes del `docker build`. En local: `npm run build` antes de `docker build`. `HEALTHCHECK` con `wget`.
+- [x] Configuración de nginx (`nginx/default.conf`): gzip, caché larga para `/_astro/*` (assets con hash), `no-cache` para HTML, `error_page 404`, cabeceras de seguridad básicas en cada `location`, `absolute_redirect off`.
+- [x] `.dockerignore` en modo lista blanca: ignorar todo salvo `dist` y `nginx`.
+- [x] Compose de producción en `infra/compose.yml` (proyecto `portafolio`, servicio `web` con `image:` y `${TAG}` obligatorio, `restart: unless-stopped`; el healthcheck lo aporta la imagen).
+- [x] Validar la imagen: el job `build` hace `docker build` sin push en cada PR. En local: `npm run build && docker build -t portafolio .`.
 
 ## Fase 2 — CI: versionado (semantic-release) y publicación de la imagen
 
-Versionado automático con semantic-release a partir de Conventional Commits (`fix:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major; `chore:`/`docs:`/`ci:`… no generan versión ni despliegue).
+Versionado automático con semantic-release a partir de Conventional Commits (`fix:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major; `chore:`/`docs:`/`ci:`/`refactor:` no generan versión ni despliegue).
 
 ```text
 PR:          build ──► (fin)
-push a main: build ──► release ──► ¿versión nueva? ──► image ──► (deploy, fase 4)
+push a main: build ──► release ──► ¿versión nueva? ──► image ──► deploy
 ```
 
-- [ ] Job `build` (PR y main): npm ci → npm run build → docker build sin push (valida Dockerfile y nginx).
-- [ ] Job `release` (solo main, needs build): semantic-release crea tag `vX.Y.Z` y GitHub Release; expone `published` y `version` como outputs. Permiso `contents: write`. Checkout con historial completo.
-- [ ] Config de semantic-release: rama `main`, plugins `commit-analyzer`, `release-notes-generator`, `github`. Sin plugin `npm` ni `git` (no se hacen commits de vuelta a `main`).
-- [ ] Job `image` (needs release, solo si hay versión): build web + build/push a `ghcr.io/<usuario>/portafolio-web` con tags `X.Y.Z`, `X.Y`, `X` y `latest`. Permiso `packages: write`, caché `type=gha`.
-- [ ] `concurrency` en el workflow para que no se solapen releases.
-- [ ] Todo en el mismo workflow: los tags creados con `GITHUB_TOKEN` no disparan otros workflows.
-- [ ] Tras la primera publicación, comprobar que el paquete en GHCR es privado.
+- [x] Job `build` (PR y main): npm ci → npm run build → docker build sin push (valida Dockerfile y nginx).
+- [x] Job `release` (solo main, needs build): semantic-release crea tag `vX.Y.Z` y GitHub Release; expone `published` y `version` como outputs (detecta si `HEAD` tiene tag `v*`). Permiso `contents: write`. Checkout con historial completo.
+- [x] Config de semantic-release (`.releaserc.json`): rama `main`, plugins `commit-analyzer`, `release-notes-generator`, `github`. Sin plugin `npm` ni `git` (no se hacen commits de vuelta a `main`).
+- [x] Job `image` (needs release, solo si hay versión): build web + build/push a `ghcr.io/<usuario>/portafolio-web` (en minúsculas) con tags `X.Y.Z`, `X.Y`, `X` y `latest`. Permiso `packages: write`, caché `type=gha`.
+- [x] `concurrency` en el workflow: en `main` se encola (nunca se cancela una release), en PR se cancela la ejecución anterior.
+- [x] Todo encadenado en el mismo workflow: los tags creados con `GITHUB_TOKEN` no disparan otros workflows.
+- [x] Tras la primera publicación, comprobar que el paquete en GHCR es privado y que el repo tiene acceso en "Manage Actions access" (revisarlo si se recrea el paquete).
 
 ## Fase 3 — Servidor
 
-- [ ] Docker + Docker Compose plugin instalados.
-- [ ] Usuario `<usuario-deploy>` con acceso a Docker y clave SSH dedicada para el despliegue.
-- [ ] Directorio `<ruta-despliegue>` con el compose de producción (usa `image:` en vez de `build:`).
-- [ ] Token de solo lectura de paquetes y `docker login ghcr.io` como `<usuario-deploy>` (vigilar su caducidad).
+- [x] Docker Engine + plugin Compose instalados desde el repositorio oficial de apt (no snap).
+- [x] Usuario `<usuario-deploy>` dedicado (sin sudo, en el grupo `docker`) con clave SSH dedicada para el despliegue.
+- [x] ~~Directorio con el compose de producción en el servidor~~: no hace falta. El compose vive en el repo (`infra/compose.yml`) y se ejecuta desde el runner contra el daemon remoto con `DOCKER_HOST=ssh://`.
+- [x] ~~Token de GHCR en el servidor~~: no hace falta. El login se hace en el runner con `GITHUB_TOKEN`.
+- [ ] Restricciones en `authorized_keys` de `<usuario-deploy>` (`from=` rango de Tailscale, `no-port-forwarding`, `no-pty`…). Sin `command=` forzado: rompería `docker system dial-stdio`.
+- [ ] Docker se salta `ufw`: decidir dónde publicar el puerto (`127.0.0.1`, IP de Tailscale o LAN) según la exposición elegida y ajustar `ports:` en `infra/compose.yml`.
 
 ## Fase 4 — CD vía Tailscale
 
-- [ ] En Tailscale: tag `<tag-ci>` para los runners y un OAuth client que genere claves efímeras con ese tag.
-- [ ] ACL: `<tag-ci>` solo puede llegar al SSH del servidor.
-- [ ] Secrets en GitHub: credenciales OAuth de Tailscale, clave SSH de despliegue, host y usuario.
-- [ ] Job de deploy (depende del build, solo en `main`): unirse al tailnet → ssh → `docker compose pull && docker compose up -d` → limpiar imágenes antiguas.
-- [ ] Job `deploy` con `needs: image`; despliega la versión concreta recién publicada.
-- [ ] Comprobación tras desplegar y rollback manual fijando una versión `X.Y.Z` anterior.
+- [x] En Tailscale: tag `<tag-ci>` para los runners y un OAuth client que genere claves efímeras con ese tag.
+- [x] ACL: `<tag-ci>` solo puede llegar al SSH del servidor.
+- [x] Secrets en GitHub: credenciales OAuth de Tailscale, clave SSH de despliegue, `known_hosts`, host y usuario.
+- [x] Workflow reutilizable `deploy.yml` (solo desde `main`, `concurrency` propia sin cancelación): unirse al tailnet → configurar SSH → `DOCKER_HOST=ssh://…` → login GHCR → `docker compose pull` → `up -d --wait` → `docker image prune -f`.
+- [x] Job `deploy` en CI/CD con `needs: [release, image]`; despliega la versión concreta recién publicada (`TAG=X.Y.Z`).
+- [x] Comprobación tras desplegar: `up -d --wait` espera a que el healthcheck de la imagen esté sano y falla si no.
+- [x] Rollback manual: `workflow_dispatch` de `deploy.yml` indicando una versión `X.Y.Z` anterior.
+- [ ] Probar un rollback real con `workflow_dispatch` y documentar el resultado.
 
 ## Pendiente — Versión del `package.json` sincronizada con el tag
 
@@ -98,5 +103,6 @@ Sustituir el formulario sin configurar por un endpoint propio en el servidor, si
 ## Fase 5 — Exposición y pulido
 
 - [ ] Publicar según la decisión de arriba.
-- [ ] Página 404 propia, favicons propios, revisar meta/OG con la URL real, sitemap.
+- [x] Página 404 propia (`src/pages/404.astro`, servida por `error_page 404` de nginx).
+- [ ] Favicons propios, revisar meta/OG con la URL real, sitemap con el `site` definitivo.
 - [ ] Opcional: monitorización (p. ej. Uptime Kuma) y notificación de fallos de deploy.

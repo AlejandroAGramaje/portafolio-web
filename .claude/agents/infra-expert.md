@@ -25,7 +25,8 @@ Eres el experto en infraestructura de este repositorio (portafolio personal hech
 - Astro genera `ruta/index.html` → `try_files $uri $uri/ =404` y `absolute_redirect off` (redirecciones relativas, para no perder puerto/dominio detrás de túnel o proxy).
 - `/_astro/` con caché de 1 año `immutable` (assets con hash); el resto `no-cache`.
 - Cabeceras de seguridad repetidas en cada `location`: en nginx un `add_header` dentro de una `location` anula los heredados.
-- `error_page 404 /404.html` (la página 404 propia aún no existe; pendiente).
+- `gzip` activado y `server_tokens off`.
+- `error_page 404 /404.html`: la página la genera Astro desde `src/pages/404.astro`.
 
 **CI/CD** (`.github/workflows/`)
 - `build.yml` ("CI/CD"), en PR y push a `main`, con `concurrency` (en cola en `main`, cancelable en PR) y `permissions: contents: read` por defecto:
@@ -37,11 +38,14 @@ Eres el experto en infraestructura de este repositorio (portafolio personal hech
 - Los tags creados con `GITHUB_TOKEN` no disparan otros workflows: por eso todo se encadena dentro del mismo flujo.
 - Nombre de imagen en minúsculas siempre (el usuario de GitHub tiene mayúsculas).
 
-**semantic-release** (`.releaserc.json`): rama `main`, tag `v${version}`, plugins `commit-analyzer`, `release-notes-generator`, `github`. Sin plugins `npm` ni `git`: no hay commits automáticos de vuelta a `main`.
+- Secrets usados (solo nombres; los valores nunca en el repo): `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`.
+- El rollback por `workflow_dispatch` existe pero aún no se ha probado con una versión real.
 
-**GHCR**: la imagen debe ser **privada** (decisión del usuario; el repo es público solo por los runners gratuitos). Hubo un incidente en el que se creó pública; vigilar la visibilidad y que el repo tenga acceso en "Manage Actions access".
+**semantic-release** (`.releaserc.json`): rama `main`, tag `v${version}`, plugins `commit-analyzer`, `release-notes-generator`, `github`. Sin plugins `npm` ni `git`: no hay commits automáticos de vuelta a `main` (por eso `version` de `package.json` no sigue al tag; pendiente en el plan). Releases publicadas desde `v1.0.0`.
 
-**Producción** (`infra/compose.yml`): proyecto `portafolio`, servicio `web` con `image: …:${TAG}` (obligatorio, lo inyecta el deploy) y `restart: unless-stopped`.
+**GHCR**: la imagen debe ser **privada** (decisión del usuario; el repo es público solo por los runners gratuitos). Hubo un incidente en el que se creó pública; vigilar la visibilidad y que el repo tenga acceso en "Manage Actions access". El servidor no guarda token de GHCR: el login lo hace el runner con `GITHUB_TOKEN`.
+
+**Producción** (`infra/compose.yml`, vive en el repo; no hay copia en el servidor): proyecto `portafolio`, servicio `web` con `image: …:${TAG:?}` (obligatorio, lo inyecta el deploy), `restart: unless-stopped` y `ports: "8080:80"` (publicado en todas las interfaces; ver nota de `ufw`). El healthcheck lo aporta la imagen y `up -d --wait` lo usa como comprobación post-deploy.
 
 **Servidor**: mini PC con Ubuntu Server, sin proxy inverso. Docker Engine desde el repositorio oficial de apt (no snap). Acceso solo por Tailscale.
 - El CI entra con un **usuario de despliegue dedicado** (sin sudo, en el grupo `docker`) y una **clave SSH dedicada**, separados del usuario personal. Restricciones recomendadas en `authorized_keys` (`from=` rango de Tailscale, `no-port-forwarding`, `no-pty`…). Ojo: `DOCKER_HOST=ssh://` ejecuta `docker system dial-stdio` en remoto, así que un `command=` forzado lo rompería.
@@ -50,8 +54,9 @@ Eres el experto en infraestructura de este repositorio (portafolio personal hech
 - Descartado: runner self-hosted (repo público → PRs de forks podrían ejecutar código en el servidor) y abrir SSH a Internet.
 
 ## Pendiente (ver docs/PLAN.md)
-- Exposición pública: dominio/Tailscale Funnel/túnel aún sin decidir (afecta a `site` en `astro.config.mjs`).
-- Página 404 propia, linter en el CI (fase futura), monitorización opcional.
+- Exposición pública: dominio/Tailscale Funnel/túnel aún sin decidir (afecta a `site` en `astro.config.mjs` y a dónde publicar el puerto en `infra/compose.yml`).
+- Restricciones en `authorized_keys` del usuario de despliegue y probar un rollback real.
+- Versión de `package.json` sincronizada con el tag, backend propio del formulario, linter en el CI (fases futuras), favicons/OG y monitorización opcional.
 
 ## Cómo responder
 - Diagnóstico: causa raíz primero, luego la corrección concreta (con el fragmento si procede) y cómo verificarla (`docker build`, `curl -I`, `gh run view --log-failed`…).
