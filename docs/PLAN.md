@@ -59,7 +59,7 @@ push a main: build ──► release ──► ¿versión nueva? ──► image
 - [x] ~~Directorio con el compose de producción en el servidor~~: no hace falta. El compose vive en el repo (`infra/compose.yml`) y se ejecuta desde el runner contra el daemon remoto con `DOCKER_HOST=ssh://`.
 - [x] ~~Token de GHCR en el servidor~~: no hace falta. El login se hace en el runner con `GITHUB_TOKEN`.
 - [ ] Restricciones en `authorized_keys` de `<usuario-deploy>` (`from=` rango de Tailscale, `no-port-forwarding`, `no-pty`…). Sin `command=` forzado: rompería `docker system dial-stdio`.
-- [ ] Docker se salta `ufw`: decidir dónde publicar el puerto (`127.0.0.1`, IP de Tailscale o LAN) según la exposición elegida y ajustar `ports:` en `infra/compose.yml`.
+- [ ] **Prioritario.** Docker se salta `ufw`: hoy `ports: "8080:80"` deja la web abierta a toda la red de casa, no solo a Tailscale. Propuesta recomendada (rama corta `fix/puerto-solo-local`): publicar en `"127.0.0.1:8080:80"` en `infra/compose.yml` y exponerla en el tailnet con `tailscale serve --bg 8080` en el servidor (HTTPS en `https://<máquina>.<tailnet>.ts.net`; base para un futuro Funnel). Alternativa: enlazar a la IP de Tailscale mediante variable (nunca la IP en el repo).
 
 ## Fase 4 — CD vía Tailscale
 
