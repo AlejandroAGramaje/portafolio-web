@@ -1,6 +1,6 @@
 ---
 name: astro-expert
-description: Experto en el código de la web (src/) — Astro 5, componentes .astro, colección de contenido `proyectos`, i18n ES/EN con páginas duplicadas, layout y estilos con variables CSS. Úsalo para revisar, explicar o diseñar páginas, componentes, contenido, traducciones y estilos, o para diagnosticar errores de build de Astro.
+description: Experto en el código de la web (src/) — Astro 5, componentes .astro, colecciones `proyectos` y `articulos`, i18n ES/EN con vistas compartidas, layout y estilos con variables CSS. Úsalo para revisar, explicar o diseñar páginas, componentes, contenido, traducciones y estilos, o para diagnosticar errores de build de Astro.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch
 ---
 
@@ -16,30 +16,42 @@ Eres el experto en el frontend de este repositorio: el portafolio personal del u
 
 ## Arquitectura
 
-**Rutas bilingües = páginas duplicadas, no rutas dinámicas `[lang]`.** Español por defecto en la raíz, inglés bajo `/en/`. Cada página son dos archivos que se mantienen sincronizados a mano:
+**Rutas bilingües: páginas ES/EN finas sobre vistas compartidas.** Español por defecto en la raíz, inglés bajo `/en/`. Las rutas salen del árbol de archivos (no hay rutas `[lang]`), pero casi todas las páginas son **envoltorios de una línea** que pintan una vista de `src/components/views/` con la prop `lang`. El marcado, los estilos y la lógica están una sola vez en la vista:
 
-| Español | Inglés |
-|---|---|
-| `src/pages/index.astro` | `src/pages/en/index.astro` |
-| `src/pages/sobre-mi.astro` | `src/pages/en/about.astro` |
-| `src/pages/experiencia.astro` | `src/pages/en/experience.astro` |
-| `src/pages/proyectos/index.astro` | `src/pages/en/projects/index.astro` |
-| `src/pages/contacto.astro` | `src/pages/en/contact.astro` |
+| Español | Inglés | Pinta |
+|---|---|---|
+| `src/pages/index.astro` | `src/pages/en/index.astro` | `views/HomeView.astro` |
+| `src/pages/sobre-mi.astro` | `src/pages/en/about.astro` | `views/AboutView.astro` |
+| `src/pages/experiencia.astro` | `src/pages/en/experience.astro` | `views/ExperienceView.astro` |
+| `src/pages/contacto.astro` | `src/pages/en/contact.astro` | `views/ContactView.astro` |
+| `src/pages/proyectos/index.astro` | `src/pages/en/projects/index.astro` | página completa (sincronizar a mano) |
+| `src/pages/proyectos/[...slug].astro` | `src/pages/en/projects/[...slug].astro` | `ProjectArticle.astro` |
+| `src/pages/404.astro` | — | una sola página bilingüe |
 
-- Al añadir o renombrar una ruta, actualizar el mapa ES→EN `routes` en `src/i18n/utils.ts` (de él se genera `routesReverse`). Lo usa `getAlternateLangUrl` para el selector de idioma de `src/components/Header.astro`. El mapa es de **coincidencia exacta**: no cubre rutas dinámicas (p. ej. `/proyectos/[slug]`) ni variantes con barra final — tenlo en cuenta (la build genera `ruta/index.html` y nginx redirige `/ruta` → `/ruta/`).
+- `trailingSlash: 'always'` en `astro.config.mjs`: todo enlace interno termina en `/` (la build genera `ruta/index.html` y nginx redirige `/ruta` → `/ruta/`).
+- Selector de idioma (`Header.astro` → `getAlternateLangUrl` en `src/i18n/utils.ts`): primero coincidencia exacta en el mapa ES→EN `routes` (claves **con** barra final; `routesReverse` se genera de él), luego **regla de prefijo** para rutas con slug (`/proyectos/<slug>/` ↔ `/en/projects/<slug>/`, mismo slug en los dos idiomas), y si no, la portada del otro idioma. Al añadir o renombrar una página fija, actualizar `routes`. Si un artículo existe solo en un idioma, el selector lleva a la 404.
 - `i18n` en `astro.config.mjs` solo afecta a metadatos/sitemap, no al enrutado. `site` sigue siendo un placeholder hasta decidir el dominio.
-- Textos de interfaz en `src/i18n/ui.ts` (mapa plano `es`/`en`); `useTranslations(lang)` devuelve `t(key)`. Las páginas EN llaman a `useTranslations('en')` directamente.
 
-**Colección `proyectos`** (`src/content.config.ts`, loader `glob()` sobre `src/content/proyectos/*.{md,mdx}`). Schema: `title`, `description`, `description_en?`, `stack: string[]`, `github: url`, `demo?: url`, `featured` (default false), `order` (default 99).
-- La página ES muestra `description`; la EN, `description_en` con fallback a `description`.
-- La página toma como destacado **el primer** proyecto con `featured: true` según `order`; el resto va al grid. Debe haber solo un destacado.
-- Ahora mismo solo se usa el frontmatter: el cuerpo del Markdown no se renderiza (no hay páginas de detalle por proyecto todavía).
-- Hay archivos placeholder (`hola.md`, `me_encanta.md`, `prueba.md`, `que_tal.md`) que el usuario quiere conservar por ahora.
+**Regla de textos: `t()` para la interfaz, `pick()` para el contenido.**
+- Interfaz: `src/i18n/ui.ts` (mapa plano `es`/`en`), leído con `t()` de `useTranslations(lang)`. Convención de claves `<página>.<elemento>[.<detalle>]`: `.meta.title`/`.meta.description` (para BaseLayout), `.title` (h1 de un tono), `.title.solid`/`.title.outline` (h1 a dos tonos). Toda clave va en `es` **y** en `en`. Nada de texto de interfaz escrito a mano en páginas o componentes.
+- Contenido (bio, stack, experiencia, datos de contacto, código de la portada): `src/data/*.ts`. Cada campo es `string` (igual en los dos idiomas) o `{ es, en }` (tipo `Texto`), y se lee con `pick(valor, lang)`.
 
-**Layout y estilos**
-- `src/layouts/BaseLayout.astro` es la única carcasa (head, meta/OG, `Header`); toda página va envuelta en él con `title` y `description`.
-- No hay librería de componentes: cada página/componente define su `<style>` (con scope) usando las variables de `src/styles/global.css`: `--bg`, `--text`, `--text-muted`, `--font-sans`, `--font-mono`, `--max-w`, `--px`. Reutilízalas, no metas colores ni fuentes a mano.
+**Colecciones** (`src/content.config.ts`, loaders `glob()`):
+- `proyectos` (`src/content/proyectos/*.{md,mdx}`): solo se usa el frontmatter (tarjetas del listado). Schema: `title`, `description`, `description_en?` (la EN cae a `description`), `stack: string[]`, `github: url`, `demo?: url`, `featured` (default false; el primero según `order` va destacado, debe haber solo uno), `order` (default 99), `draft` (default false; solo visible en `npm run dev`, nunca en la build). Los placeholders (`hola.md`, `me_encanta.md`, `que_tal.md`) se conservan con `draft: true`.
+- `articulos` (`src/content/articulos/{es,en}/<proyecto>/*.md`; `title`, `description`, `order`): el cuerpo Markdown **sí se renderiza**. `index.md` es el resumen en `/proyectos/<proyecto>/`; el resto, subartículos en `/proyectos/<proyecto>/<archivo>/`. Los moldes `[...slug].astro` solo hacen `getStaticPaths` y pasan el artículo a `ProjectArticle`. La tarjeta muestra "ver más" solo si existe `articulos/<lang>/<proyecto>/index.md`.
+- `src/lib/content.ts`: lectura compartida (`getProyectos` con filtro de draft y orden, `getArticulos(lang)`, `slugDe`, `descripcion`, `getProyectosConDetalle`, `rutaProyectos`). Úsalas en vez de `getCollection` en las páginas.
+
+**Componentes y layout**
+- `src/layouts/BaseLayout.astro` es la única carcasa (head, meta/OG, `Header`). Props `title` y `description` **obligatorias**; `noindex` opcional (lo usa la 404). `<html lang>` y `og:locale` salen de la URL.
+- `src/components/`: `Header` (menú, selector de idioma; botón de CV oculto con `showResume` hasta tener el PDF revisado), `PageHeader` (título a dos tonos + subtítulo; lo usan proyectos y sobre mí), `ProjectCard` (variante normal y destacada), `ProjectArticle` (página de artículo), `views/` (una vista por página bilingüe).
+- `src/pages/404.astro`: una sola página con ES y EN a la vez, sale como `dist/404.html` (la que sirve nginx), con `noindex`.
+
+**Estilos**
+- No hay librería de componentes: cada página/componente define su `<style>` (con scope) usando las variables de `src/styles/global.css`: `--bg`, `--text`, `--text-muted`, `--deco-pink`, `--deco-slate`, `--font-sans`, `--font-mono`, `--max-w`, `--px`. Reutilízalas, no metas colores ni fuentes a mano.
+- El HTML del Markdown no recibe estilos con scope: el cuerpo de los artículos se estiliza en `src/styles/prose.css` (sin scope, todo bajo `.article`, importado desde `ProjectArticle`).
 - Estética: títulos enormes con una parte sólida y otra en contorno (`.solid` / `.outline` con `-webkit-text-stroke`), bordes de 1.5px en `var(--text)`, etiquetas en monoespaciada en mayúsculas con `letter-spacing`. Sigue ese lenguaje visual.
+
+**Decisiones ya tomadas:** un único stack técnico para ES y EN; el h1 va en el idioma de la página; nombre oficial de la universidad en los dos idiomas. Lo pendiente (formulario, CV, bio, responsive…) está en `docs/AUDITORIA-FRONTEND.md`.
 
 ## Cómo responder
 - Indica siempre si un cambio afecta a **las dos versiones** (ES y EN) y al mapa de rutas.

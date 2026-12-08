@@ -128,7 +128,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # 4) Desplegar en server la versión recién publicada
+  # 4) Desplegar en el servidor la versión recién publicada
   deploy:
     needs: [release, image]
     uses: ./.github/workflows/deploy.yml

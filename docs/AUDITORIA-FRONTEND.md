@@ -2,6 +2,27 @@
 
 Auditoría de `src/`, `astro.config.mjs`, `package.json`, `tsconfig.json` y `public/`. La build termina sin avisos, pero el HTML generado tiene fallos visibles en producción.
 
+## Estado
+
+| Rama (sección 6) | Estado | Versión |
+|---|---|---|
+| 1 — páginas de detalle + selector de idioma | Hecha | v1.1.0 + v1.1.1 |
+| 2 — `fix/layout-idioma-header` | Hecha | v1.1.2 |
+| 3 — `fix/404-y-enlaces-rotos` | Hecha | v1.1.3 |
+| 4 — `fix/textos-y-erratas` | Hecha | v1.1.4 |
+| 5 — `feat/proyectos-borrador` | Hecha | v1.2.0 |
+| 6 — `refactor/i18n-textos` | Hecha | sin versión (`refactor:`) |
+| 7 — `refactor/componentes-proyectos` | Hecha | sin versión (`refactor:`) |
+| 8 — vistas y datos (`src/components/views/` + `src/data/`) | Hecha | v1.2.1 |
+| 9 — `chore/limpieza-config` | En curso | sin versión (`chore:` / `docs:`) |
+| 10-13 — responsive, contraste, SEO/dominio, favicon/fuentes | Pendientes | — |
+
+Quedó pendiente de las ramas hechas:
+
+- **Formulario de contacto**: sigue con el ID de ejemplo de Formspree. Pasa a la fase futura de backend propio en `docs/PLAN.md`.
+- **CV**: el botón está oculto con `showResume` en `Header.astro` hasta tener el PDF revisado.
+- **Sin decidir**: el texto de la bio, la titulación, Kamal y el nombre "Portfolio".
+
 ## 1. Bugs reales
 
 | # | Problema | Dónde | Cómo verlo |

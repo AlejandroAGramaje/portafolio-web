@@ -11,46 +11,89 @@ Personal portfolio site for Alejandro Albert Gramaje, built with [Astro](https:/
 ```sh
 npm install         # install dependencies
 npm run dev          # dev server at localhost:4321
-npm run build        # production build to ./dist/
+npm run build        # production build to ./dist/ (the only verification step)
 npm run preview      # preview the production build locally
-npm run astro check  # type-check .astro files (run after schema/content changes)
 ```
 
-There is no test suite and no lint script configured.
+There is no test suite, no linter and no type-check script (`astro check` was dropped). For refactors, compare `dist/` before and after the change.
 
 ## Architecture
 
-### Bilingual routing is duplicated pages, not dynamic `[lang]` routes
+### Bilingual routing: thin ES/EN pages over shared views
 
-Spanish is the default locale and lives unprefixed at the root; English lives under `/en/`. Each page exists as **two separate files** that must be kept in sync by hand:
+Spanish is the default locale and lives unprefixed at the root; English lives under `/en/`. Routes come from the file tree (no dynamic `[lang]` routes), but most pages are **thin wrappers** that only render a shared view with a `lang` prop — the markup, styles and logic live once in `src/components/views/*View.astro`:
 
-| Spanish (default)          | English                        |
-|-----------------------------|---------------------------------|
-| `src/pages/index.astro`     | `src/pages/en/index.astro`      |
-| `src/pages/sobre-mi.astro`  | `src/pages/en/about.astro`      |
-| `src/pages/experiencia.astro` | `src/pages/en/experience.astro` |
-| `src/pages/proyectos/index.astro` | `src/pages/en/projects/index.astro` |
-| `src/pages/contacto.astro`  | `src/pages/en/contact.astro`    |
+| Spanish (default) | English | Renders |
+| --- | --- | --- |
+| `src/pages/index.astro` | `src/pages/en/index.astro` | `views/HomeView.astro` |
+| `src/pages/sobre-mi.astro` | `src/pages/en/about.astro` | `views/AboutView.astro` |
+| `src/pages/experiencia.astro` | `src/pages/en/experience.astro` | `views/ExperienceView.astro` |
+| `src/pages/contacto.astro` | `src/pages/en/contact.astro` | `views/ContactView.astro` |
+| `src/pages/proyectos/index.astro` | `src/pages/en/projects/index.astro` | full page (kept in sync by hand) |
+| `src/pages/proyectos/[...slug].astro` | `src/pages/en/projects/[...slug].astro` | `ProjectArticle.astro` |
+| `src/pages/404.astro` | — | single bilingual page |
 
-When adding/renaming a route, update the ES↔EN path map in `src/i18n/utils.ts` (`routes` / `routesReverse`) — this drives the language-switcher link (`getAlternateLangUrl`) in `src/components/Header.astro`. Astro's `i18n` config in `astro.config.mjs` only affects locale metadata/sitemap, not routing — actual routes come from the file tree.
+- `trailingSlash: 'always'` in `astro.config.mjs`: every internal link ends in `/` (the build emits `route/index.html` and nginx redirects `/route` → `/route/`).
+- The language switcher in `src/components/Header.astro` uses `getAlternateLangUrl` from `src/i18n/utils.ts`: exact match on the `routes` ES→EN map (keys **with** trailing slash; `routesReverse` is derived from it), then a **prefix rule** for slug routes (`/proyectos/<slug>/` ↔ `/en/projects/<slug>/`, same slug in both languages), otherwise the other language's home. When adding/renaming a page, add it to `routes`. If an article exists in only one language, the switcher leads to the 404.
+- Astro's `i18n` config only affects locale metadata/sitemap, not routing.
 
-Translation strings live in `src/i18n/ui.ts` as a flat `es`/`en` key map; `useTranslations(lang)` in `src/i18n/utils.ts` returns a `t(key)` lookup. EN pages call `useTranslations('en')` directly rather than deriving `lang` from the URL.
+### Text: UI strings vs. content
 
-### Content collection: `proyectos`
+- **UI strings** live in `src/i18n/ui.ts` as a flat `es`/`en` key map, read with `t()` from `useTranslations(lang)`. Key convention: `<page>.<element>[.<detail>]`, e.g. `<page>.meta.title` / `.meta.description` (BaseLayout `<title>` / description), `<page>.title` (single-tone h1), `<page>.title.solid` / `.title.outline` (two-tone h1). Every key goes in **both** `es` and `en` (`t()` only accepts keys from `es`). No hand-written UI text in pages/components.
+- **Content** (bio, stack, experience, contact data, home snippet) lives in `src/data/*.ts`. A field is either a plain `string` (same in both languages) or `{ es, en }` (type `Texto`); read it with `pick(value, lang)` from `src/i18n/utils.ts`.
+- Decisions already taken: one shared tech stack for both languages; h1 in the page's language; official university name in both languages.
 
-Defined in **`src/content.config.ts`** (Astro 5 `glob()` loader, source of truth) — reads Markdown files from `src/content/proyectos/`. Schema fields: `title`, `description`, `description_en` (optional), `stack` (string array), `github` (url), `demo` (optional url), `featured` (bool), `order` (number, controls display order).
+### Content collections (`src/content.config.ts`, Astro 5 `glob()` loaders)
 
-The Spanish projects page (`src/pages/proyectos/index.astro`) renders `description`; the English one (`src/pages/en/projects/index.astro`) renders `description_en` falling back to `description`. When adding a project `.md` file, filling in `description_en` is optional but recommended for full translation coverage.
+- **`proyectos`** — `src/content/proyectos/*.{md,mdx}`, frontmatter only (feeds the project cards). Fields: `title`, `description`, `description_en?` (EN falls back to `description`), `stack`, `github` (url), `demo?` (url), `featured` (the first featured one by `order` is shown full-width; keep only one), `order` (default 99), `draft` (default false; drafts appear in `npm run dev` only, never in the build). The placeholder projects are kept as `draft: true`.
+- **`articulos`** — `src/content/articulos/{es,en}/<project>/*.md` with `title`, `description`, `order`. `index.md` is the project summary at `/proyectos/<project>/`; other files are sub-articles at `/proyectos/<project>/<file>/`. The Markdown body **is rendered**: the `[...slug].astro` templates only run `getStaticPaths` and hand the entry to `ProjectArticle`. A project card shows the "see more" link only if `articulos/<lang>/<project>/index.md` exists.
+- `src/lib/content.ts` holds the shared read helpers (`getProyectos` with draft filter and ordering, `getArticulos(lang)`, `slugDe`, `descripcion`, `getProyectosConDetalle`, `rutaProyectos`). Use them instead of calling `getCollection` in pages.
 
-### Layout and styling
+### Components and layout
 
-`src/layouts/BaseLayout.astro` is the single shared shell (head/meta/OG tags + `Header`) — every page wraps its content in it. There's no design-system component library; each page/component defines its own `<style>` block using CSS custom properties declared in `src/styles/global.css` (`--bg`, `--text`, `--text-muted`, `--font-sans`, `--font-mono`, `--max-w`, `--px`). Reuse these tokens rather than hardcoding colors/fonts.
+- `src/layouts/BaseLayout.astro` is the single shell (head, meta/OG, `Header`). Props `title` and `description` are **required**; `noindex` is optional (used by `404.astro`). `<html lang>` and `og:locale` are derived from the URL.
+- `src/components/`: `Header` (nav, language switcher, résumé button hidden via `showResume` until a reviewed PDF exists), `PageHeader` (two-tone title + optional subtitle, used by projects and about), `ProjectCard` (normal and featured variants), `ProjectArticle` (article page), `views/` (one view per bilingual page).
+- `src/pages/404.astro` is one bilingual page (shows ES and EN at once), emitted as `dist/404.html` for nginx, with `noindex`.
 
-### Deployment plan
+### Styling
 
-The phased plan for self-hosting (Docker + nginx on a home mini PC, deployed from GitHub Actions over Tailscale) lives in `docs/PLAN.md`. Check it before working on Docker/CI/deploy tasks and tick items off as they're done.
+There's no design-system library; each page/component has its own scoped `<style>` using the tokens in `src/styles/global.css` (`--bg`, `--text`, `--text-muted`, `--deco-pink`, `--deco-slate`, `--font-sans`, `--font-mono`, `--max-w`, `--px`). Reuse them rather than hardcoding colors/fonts. Rendered Markdown can't receive scoped styles, so article body styles live in `src/styles/prose.css` (unscoped, everything under `.article`, imported by `ProjectArticle`).
 
-### Other notes
+## Deployment & CI/CD
 
-- `astro.config.mjs` has a placeholder `site: 'https://example.com'` that needs updating once a real deploy URL exists (affects sitemap/RSS canonical URLs).
+The site ships as a Docker image (nginx serving the static build) and is deployed automatically to a self-hosted server. Phased plan and open decisions live in `docs/PLAN.md` (Spanish) — tick items there when completing them.
+
+### Image and nginx
+
+- `Dockerfile`: single stage `nginx:stable-alpine`. It does **not** build the site — it copies `dist/`, so run `npm run build` before `docker build` (CI does both in the same job). `HEALTHCHECK` uses `wget` (no `curl` on Alpine).
+- `.dockerignore` is a whitelist (`*`, `!dist`, `!nginx`): any new file the image needs must be allowed there.
+- `nginx/default.conf` replaces only the `server` block in `conf.d/`:
+  - `try_files $uri $uri/ =404` (Astro emits `route/index.html`) and `absolute_redirect off` (relative redirects, safe behind a tunnel/proxy).
+  - `/_astro/` (hashed assets) cached 1 year `immutable`; everything else `no-cache`.
+  - Security headers are repeated in **every** `location` — an `add_header` inside a `location` drops inherited ones.
+  - `error_page 404 /404.html` serves `src/pages/404.astro`.
+
+### Workflows (`.github/workflows/`)
+
+`build.yml` ("CI/CD") runs on PRs and pushes to `main`, chained in one workflow because tags created with `GITHUB_TOKEN` don't trigger other workflows:
+
+1. `build` (PR + main): `npm ci` → `npm run build` → `docker build` without push.
+2. `release` (main only): semantic-release (`.releaserc.json`: commit-analyzer, release-notes-generator, github; no `npm`/`git` plugins, so nothing is committed back to `main`). Creates tag `vX.Y.Z` + GitHub Release.
+3. `image` (only if a version was released): pushes to GHCR (**private** package, lowercase name) with tags `X.Y.Z`, `X.Y`, `X`, `latest`.
+4. `deploy`: calls reusable `deploy.yml`, which joins the tailnet as an ephemeral node (Tailscale OAuth client), sets up SSH from secrets and runs `docker compose -f infra/compose.yml pull && up -d --wait` against the remote daemon via `DOCKER_HOST=ssh://…`. `TAG` (required by `infra/compose.yml`) is the released version.
+
+Rollback / manual deploy: run `deploy.yml` from the Actions tab (`workflow_dispatch`) with a previous `X.Y.Z`.
+
+### Commits and branching
+
+Trunk-Based Development: `main` is the only long-lived branch; short-lived branches merged via PR. Conventional Commits are mandatory because they drive releases: `fix:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major — each of these releases **and deploys**. `chore:`, `docs:`, `ci:`, `refactor:`, `style:` and `test:` do not release.
+
+### Never commit server details
+
+The repo is public. Never write IPs, hostnames, tailnet names, server users, server paths, SSH ports, emails or secret values into any file (including YAML comments and docs). Server data lives only in GitHub Actions secrets; in docs use placeholders like `<servidor>`, `<usuario-deploy>`, `<tag-ci>`. (The public contact email in `src/data/contact.ts` is intentional — it is shown on the site.)
+
+## Other notes
+
+- `astro.config.mjs` has a placeholder `site: 'https://example.com'` until the domain is decided (affects sitemap/canonical URLs).
 - `public/favicon.svg` / `favicon.ico` are still the default Astro icons.
+- Pending frontend work and its status: `docs/AUDITORIA-FRONTEND.md`.
