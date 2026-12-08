@@ -67,7 +67,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
             {subarticulos.map((a) => (
               <li>
                 <a href={`${base}${slugDe(a.id, lang)}/`} class="subnav-link">
-                  {a.data.title} <span>→</span>
+                  {a.data.title} <span aria-hidden="true">→</span>
                 </a>
               </li>
             ))}
