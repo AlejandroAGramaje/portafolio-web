@@ -20,6 +20,10 @@ const { data } = proyecto;
 const num = `#${String(data.order).padStart(2, '0')}`;   // 1 → "#01"
 const urlDetalle = `${rutaProyectos(lang)}${proyecto.id}/`;
 const desc = descripcion(proyecto, lang);
+
+// aria-label de los enlaces: "GITHUB →" se repite en cada tarjeta, así que el lector
+// de pantalla necesita saber de qué proyecto es. La clave lleva {title} dentro.
+const label = (key: Parameters<typeof t>[0]) => t(key).replace('{title}', data.title);
 ---
 
 {/* Ojo: el <div> va fuera de la condición a propósito. Si la raíz del componente
@@ -37,20 +41,20 @@ const desc = descripcion(proyecto, lang);
           ))}
         </div>
         {conDetalle && (
-          <a href={urlDetalle} class="card-link">
-            {t('proj.more')} <span>→</span>
+          <a href={urlDetalle} class="card-link" aria-label={label('proj.more.label')}>
+            {t('proj.more')} <span aria-hidden="true">→</span>
           </a>
         )}
       </div>
       <div class="card-right">
         <p class="card-desc">{desc}</p>
         <div class="card-links">
-          <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer">
-            {t('proj.github')} <span>→</span>
+          <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.github.label')}>
+            {t('proj.github')} <span aria-hidden="true">→</span>
           </a>
           {data.demo && (
-            <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
-              {t('proj.demo')} <span>→</span>
+            <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.demo.label')}>
+              {t('proj.demo')} <span aria-hidden="true">→</span>
             </a>
           )}
         </div>
@@ -62,8 +66,8 @@ const desc = descripcion(proyecto, lang);
         <span class="card-num">{num}</span>
         <h2 class="card-title">{data.title}</h2>
         {conDetalle && (
-          <a href={urlDetalle} class="card-link">
-            {t('proj.more')} <span>→</span>
+          <a href={urlDetalle} class="card-link" aria-label={label('proj.more.label')}>
+            {t('proj.more')} <span aria-hidden="true">→</span>
           </a>
         )}
       </div>
@@ -74,12 +78,12 @@ const desc = descripcion(proyecto, lang);
         ))}
       </div>
       <div class="card-links">
-        <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer">
-          {t('proj.github')} <span>→</span>
+        <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.github.label')}>
+          {t('proj.github')} <span aria-hidden="true">→</span>
         </a>
         {data.demo && (
-          <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer">
-            {t('proj.demo')} <span>→</span>
+          <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.demo.label')}>
+            {t('proj.demo')} <span aria-hidden="true">→</span>
           </a>
         )}
       </div>

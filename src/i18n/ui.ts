@@ -56,6 +56,11 @@ export const ui = {
     'proj.more':             'SABER MÁS',
     'proj.github':           'GITHUB',
     'proj.demo':             'DEMO',
+    // aria-label de los enlaces de cada tarjeta ({title} = nombre del proyecto).
+    // Empiezan por el texto visible del enlace, para que la voz y el lector coincidan.
+    'proj.more.label':       'Saber más sobre {title}',
+    'proj.github.label':     'GitHub de {title}',
+    'proj.demo.label':       'Demo de {title}',
 
     // ── Proyectos (página de detalle: moldes [...slug]) ──
     'article.back':   '← PROYECTOS',
@@ -135,6 +140,9 @@ export const ui = {
     'proj.more':             'LEARN MORE',
     'proj.github':           'GITHUB',
     'proj.demo':             'DEMO',
+    'proj.more.label':       'Learn more about {title}',
+    'proj.github.label':     'GitHub repository for {title}',
+    'proj.demo.label':       'Demo of {title}',
 
     // ── Projects (detail page: [...slug] templates) ──
     'article.back':   '← PROJECTS',

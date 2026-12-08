@@ -12,7 +12,7 @@
   /* Paleta extraída del diseño */
   --bg:          #F0E8DC;   /* crema cálida — fondo principal */
   --text:        #111009;   /* casi negro con matiz cálido */
-  --text-muted:  #7A7268;   /* gris medio cálido — nav links */
+  --text-muted:  #665F56;   /* gris medio cálido — 5,2:1 sobre --bg (WCAG AA) */
 
   /* Cuadrados decorativos del hero */
   --deco-pink:   #E8C0BE;
