@@ -106,4 +106,24 @@ const conDetalle = await getProyectosConDetalle('es');
     line-height: 1.6;
     color: var(--text);
   }
+
+  /* ── Móvil (mismo bloque en en/projects/index.astro) ── */
+  @media (max-width: 600px) {
+    .content {
+      padding: 40px var(--px) 80px;
+    }
+
+    /* El mínimo de 340px no cabe en 375px: nunca más ancho que la pantalla */
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    }
+
+    .empty {
+      padding: 40px 24px;
+      gap: 24px;
+    }
+
+    .empty-num  { font-size: 48px; }
+    .empty-text { font-size: 16px; }
+  }
 </style>

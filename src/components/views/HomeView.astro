@@ -168,4 +168,53 @@ const t = useTranslations(lang);
   .terminal-body :global(.ty)      { color: #4EC9B0; }
   .terminal-body :global(.fn-name) { color: #DCDCAA; }
   .terminal-body :global(.str)     { color: #CE9178; }
+
+  /* ── Tablet: el nombre puede partirse en varias líneas si no cabe ── */
+  @media (max-width: 900px) {
+    .headline {
+      white-space: normal;
+    }
+  }
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .hero {
+      padding: 168px var(--px) 88px;   /* deja sitio al header (~95px) y al cuadrado rosa */
+      gap: 56px;
+    }
+
+    /* Cuadrados más pequeños y fuera del texto y de la terminal */
+    .deco {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+    }
+
+    .deco-pink  { top: 112px; }
+    .deco-slate { bottom: 32px; }
+
+    /* Una palabra por línea: "ALEJANDRO" cabe entero a 320px */
+    .headline {
+      font-size: clamp(36px, 12vw, 56px);
+      overflow-wrap: break-word;   /* red de seguridad: nunca más ancho que la pantalla */
+    }
+
+    .role {
+      margin-top: 20px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      line-height: 1.6;
+    }
+
+    .terminal {
+      margin-top: 0;
+      max-width: 100%;
+    }
+
+    /* El código no se parte: se desplaza en horizontal dentro de la terminal */
+    .terminal-body {
+      padding: 18px 18px 20px;
+      font-size: 12px;
+    }
+  }
 </style>

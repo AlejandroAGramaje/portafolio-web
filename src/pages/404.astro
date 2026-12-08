@@ -139,4 +139,32 @@ const en = useTranslations('en');
   }
 
   .block-link:hover { opacity: 0.8; }
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .layout {
+      padding: 128px var(--px) 80px;   /* header fijo de ~95px + aire */
+      gap: 36px;
+    }
+
+    .page-header {
+      padding-bottom: 36px;
+      gap: 16px;
+    }
+
+    .page-sub {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      line-height: 1.6;
+    }
+
+    /* El mínimo de 280px no cabe en 320px */
+    .blocks {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    }
+
+    .block {
+      padding: 22px 20px;
+    }
+  }
 </style>

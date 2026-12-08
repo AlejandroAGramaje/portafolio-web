@@ -290,4 +290,44 @@ const t = useTranslations(lang);
   }
 
   .submit-btn:hover { opacity: 0.8; }
+
+  /* ── Tablet: tarjetas de contacto una debajo de otra ── */
+  @media (max-width: 900px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .layout {
+      padding: 128px var(--px) 80px;   /* header fijo de ~95px + aire */
+      gap: 36px;
+    }
+
+    .page-header {
+      padding-bottom: 36px;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: clamp(40px, 13vw, 56px);
+      overflow-wrap: break-word;
+    }
+
+    .page-sub {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      line-height: 1.6;
+    }
+
+    .card {
+      padding: 14px 16px;
+    }
+
+    /* El formulario ya ocupa todo el ancho (width: 100%); solo se acorta el botón */
+    .submit-btn {
+      padding: 14px 20px;
+    }
+  }
 </style>
