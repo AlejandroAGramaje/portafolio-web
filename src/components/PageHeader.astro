@@ -55,4 +55,23 @@ const { solid, outline, sub } = Astro.props;
     color: var(--text-muted);
     text-transform: uppercase;
   }
+
+  /* ── Móvil: título que quepa ("PROYECTOS" va sin espacios) ── */
+  @media (max-width: 600px) {
+    .page-header {
+      padding: 128px var(--px) 36px;   /* header fijo de ~95px + aire */
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: clamp(40px, 13vw, 64px);
+      overflow-wrap: break-word;   /* red de seguridad en pantallas muy estrechas */
+    }
+
+    .page-sub {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      line-height: 1.6;
+    }
+  }
 </style>

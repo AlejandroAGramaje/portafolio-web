@@ -190,4 +190,42 @@ const navLinks = [
     min-width: 148px;        /* ← ancho mínimo del texto más largo (CURRÍCULUM) */
     text-align: center;      /* ← centra el texto dentro del ancho fijo */
   }
+
+  /* ── Tablet: el menú baja a una segunda fila a ancho completo ── */
+  @media (max-width: 900px) {
+    .header-inner {
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding: 14px var(--px);
+    }
+
+    /* order: 3 → el nav va detrás del logo y del botón de idioma (fila 1) */
+    .nav {
+      order: 3;
+      flex-basis: 100%;
+      min-width: 0;
+      justify-content: flex-start;
+      gap: 32px;
+    }
+
+    .resume-btn {
+      min-width: 0;
+      padding: 8px 16px;
+    }
+  }
+
+  /* ── Móvil: enlaces más pequeños y repartidos por todo el ancho ── */
+  @media (max-width: 600px) {
+    .nav {
+      justify-content: space-between;
+      flex-wrap: wrap;          /* por si un idioma no cabe en 320px */
+      gap: 8px 12px;
+    }
+
+    .nav-link {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;      /* "SOBRE MÍ" no se parte en dos líneas */
+    }
+  }
 </style>

@@ -82,3 +82,37 @@
   border-left: 3px solid var(--text);
   color: var(--text-muted);
 }
+
+/* ─── Móvil (puntos de corte en global.css) ─── */
+@media (max-width: 600px) {
+  .article {
+    font-size: 16px;
+    overflow-wrap: break-word;   /* URLs y código en línea largos no desbordan */
+  }
+
+  .article h2 {
+    margin-top: 44px;
+  }
+
+  .article h3 {
+    font-size: 19px;
+  }
+
+  .article ul,
+  .article ol {
+    padding-left: 20px;
+  }
+
+  /* Los bloques de código no se parten: siguen con scroll horizontal */
+  .article pre {
+    padding: 16px;
+    font-size: 13px;
+  }
+
+  /* Una tabla ancha se desplaza dentro de su caja en vez de ensanchar la página */
+  .article table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

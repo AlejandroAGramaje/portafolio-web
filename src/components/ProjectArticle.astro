@@ -182,4 +182,34 @@ const [primera, ...resto] = articulo.data.title.split(' ');
   }
 
   /* El cuerpo del artículo (.article y lo que hay dentro) se estiliza en styles/prose.css */
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .page-header {
+      padding: 128px var(--px) 36px;   /* header fijo de ~95px + aire */
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: clamp(34px, 10vw, 48px);
+      overflow-wrap: break-word;   /* títulos con palabras largas */
+    }
+
+    .page-desc {
+      font-size: 16px;
+    }
+
+    .content {
+      padding: 40px var(--px) 80px;
+    }
+
+    .subnav {
+      padding: 20px 18px;
+      margin-bottom: 40px;
+    }
+
+    .subnav-link {
+      font-size: 16px;
+    }
+  }
 </style>

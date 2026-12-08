@@ -204,4 +204,31 @@ const desc = descripcion(proyecto, lang);
   .card-link:hover {
     color: var(--text);
   }
+
+  /* ── Tablet: la destacada pasa a una columna; la línea lateral pasa a ir arriba ── */
+  @media (max-width: 900px) {
+    .card--featured {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .card-right {
+      border-left: none;
+      padding-left: 0;
+      border-top: 1.5px solid rgba(17, 16, 9, 0.12);
+      padding-top: 24px;
+    }
+  }
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .card {
+      padding: 22px 20px 20px;
+    }
+
+    .card-links {
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+  }
 </style>

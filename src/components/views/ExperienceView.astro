@@ -399,4 +399,91 @@ const t = useTranslations(lang);
     flex-shrink: 0;
     transition: color 0.2s ease;
   }
+
+  /* ── Tablet: título arriba y tagline debajo, sin separador vertical ── */
+  @media (max-width: 900px) {
+    .page-header {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .header-divider {
+      display: none;
+    }
+
+    .header-tagline {
+      text-align: left;
+    }
+  }
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .page-header {
+      padding: 128px var(--px) 28px;   /* header fijo de ~95px + aire */
+      gap: 20px;
+    }
+
+    /* "EXPERIENCIA" es una sola palabra larga: tiene que caber entera */
+    .page-title {
+      font-size: clamp(36px, 11.5vw, 56px);
+      overflow-wrap: break-word;
+    }
+
+    .title-accent {
+      width: 140px;
+      height: 6px;
+    }
+
+    .header-tagline {
+      font-size: 14px;
+    }
+
+    .content {
+      padding: 40px var(--px) 80px;
+      gap: 44px;
+    }
+
+    /* Formación: institución, título y lugar uno debajo de otro */
+    .edu-row {
+      grid-template-columns: 1fr;
+      gap: 8px 0;
+      padding: 16px 18px;
+    }
+
+    .edu-center {
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .edu-location {
+      text-align: left;
+    }
+
+    .work-card {
+      padding: 20px 18px;
+    }
+
+    .work-card-left {
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    /* Rejilla de certificaciones sin mínimo mayor que la pantalla */
+    .certs-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    }
+
+    .cert-card {
+      padding: 16px 18px;
+    }
+
+    .cert-left {
+      min-width: 0;
+    }
+
+    /* Los ids de credencial son largos y sin espacios */
+    .cert-issuer {
+      overflow-wrap: anywhere;
+    }
+  }
 </style>

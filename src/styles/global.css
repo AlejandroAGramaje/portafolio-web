@@ -27,6 +27,14 @@
   --px:          clamp(24px, 5vw, 80px);   /* padding lateral responsive */
 }
 
+/* ─── Puntos de corte ──────────────────────────────────
+   Las variables CSS no funcionan dentro de @media, así que se escriben a mano.
+   Siempre con max-width, para no tocar el escritorio (lo que no entra en un
+   @media es el diseño de escritorio):
+     @media (max-width: 900px)  → tablet: header en dos filas, rejillas a una columna
+     @media (max-width: 600px)  → móvil: títulos y paddings más pequeños
+   El header fijo mide unos 75px en escritorio y unos 95px en tablet y móvil. */
+
 /* ─── Base ─────────────────────────────────────────── */
 html {
   font-family: var(--font-sans);

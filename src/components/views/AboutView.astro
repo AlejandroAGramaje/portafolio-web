@@ -181,4 +181,26 @@ const t = useTranslations(lang);
     background-color: var(--text);
     color: var(--bg);
   }
+
+  /* ── Móvil: categoría encima de sus pills ── */
+  @media (max-width: 600px) {
+    .content {
+      padding: 56px var(--px) 80px;
+      gap: 56px;
+    }
+
+    .block {
+      gap: 28px;
+    }
+
+    .block-label span {
+      font-size: 18px;
+      letter-spacing: 0.14em;
+    }
+
+    .stack-row {
+      grid-template-columns: 1fr;
+      gap: 10px 0;
+    }
+  }
 </style>
