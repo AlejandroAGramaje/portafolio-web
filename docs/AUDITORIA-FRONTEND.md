@@ -14,8 +14,12 @@ Auditoría de `src/`, `astro.config.mjs`, `package.json`, `tsconfig.json` y `pub
 | 6 — `refactor/i18n-textos` | Hecha | sin versión (`refactor:`) |
 | 7 — `refactor/componentes-proyectos` | Hecha | sin versión (`refactor:`) |
 | 8 — vistas y datos (`src/components/views/` + `src/data/`) | Hecha | v1.2.1 |
-| 9 — `chore/limpieza-config` | En curso | sin versión (`chore:` / `docs:`) |
-| 10-13 — responsive, contraste, SEO/dominio, favicon/fuentes | Pendientes | — |
+| 9 — `chore/limpieza-config` | Hecha | sin versión (`chore:` / `docs:` / `ci:`) |
+| 10 — `feat/responsive` | Hecha | v1.3.0 |
+| 11 — `fix/contraste-y-encabezados` | Hecha | v1.3.1 |
+| 12 — `feat/seo-dominio` | **Aparcada** (depende de decidir el dominio; baja prioridad) | — |
+| 13 — `perf/fuentes` | Hecha | parche (`perf:`) |
+| 13 — `feat/favicon` | **Aparcada** (decisión de estilo/marca pendiente) | — |
 
 Quedó pendiente de las ramas hechas:
 

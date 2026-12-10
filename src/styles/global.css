@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+/* Las fuentes (Space Grotesk y Space Mono) se cargan con <link> en el <head>
+   de BaseLayout, no con @import aquí: así el navegador las pide en paralelo. */
 
 /* ─── Reset ─────────────────────────────────────────── */
 *, *::before, *::after {
