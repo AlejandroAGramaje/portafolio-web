@@ -1,8 +1,9 @@
 ---
 // Cabecera de página con el título a dos tonos: una parte sólida y otra en contorno.
-// La usan proyectos y sobre mí (AboutView), que comparten exactamente el mismo diseño.
+// La usan las dos páginas de proyectos (ES y EN).
 // Si el título son dos palabras, el espacio va al final de `solid` (p. ej. 'SOBRE ').
-// Contacto, 404, experiencia y los artículos tienen una cabecera distinta y no la usan.
+// Experiencia y sobre mí usan TaglineHeader (con tagline a la derecha); contacto,
+// 404 y los artículos tienen una cabecera propia.
 interface Props {
   solid: string;     // parte del título en color sólido
   outline?: string;  // parte del título en contorno (opcional)
@@ -25,7 +26,7 @@ const { solid, outline, sub } = Astro.props;
   .page-header {
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: 148px var(--px) 48px;
+    padding: var(--page-top) var(--px) var(--gap-lg);
     border-bottom: 1.5px solid var(--text);
     display: flex;
     flex-direction: column;
@@ -34,7 +35,7 @@ const { solid, outline, sub } = Astro.props;
 
   .page-title {
     font-family: var(--font-sans);
-    font-size: clamp(64px, 10vw, 140px);
+    font-size: clamp(64px, min(10vw, 15vh), 140px);   /* limitado también por el alto */
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 0.9;

@@ -19,7 +19,7 @@
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.1;
-  margin: 56px 0 16px;
+  margin: var(--section-y) 0 16px;   /* ≈56px, escala con el alto (token de global.css) */
   padding-top: 24px;
   border-top: 1.5px solid var(--text);
 }

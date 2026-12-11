@@ -1,0 +1,22 @@
+---
+// Título de sección (h2) en etiqueta negra rellena, igual que el botón del CV del header.
+// Lo usan experiencia (ExperienceView) y sobre mí (AboutView). El texto va en el slot.
+---
+
+<h2 class="section-btn"><slot /></h2>
+
+<style>
+  /* font-size y font-weight explícitos: pisan los del h2 por defecto */
+  .section-btn {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 10px 20px;
+    width: fit-content;
+  }
+</style>

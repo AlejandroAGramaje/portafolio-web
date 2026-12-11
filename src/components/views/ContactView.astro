@@ -115,16 +115,16 @@ const t = useTranslations(lang);
   .layout {
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: 148px var(--px) 120px;
+    padding: var(--page-top) var(--px) var(--page-bottom);
     display: flex;
     flex-direction: column;
-    gap: 48px;
+    gap: var(--gap-lg);
   }
 
   /* ── Cabecera ── */
   .page-header {
     border-bottom: 1.5px solid var(--text);
-    padding-bottom: 48px;
+    padding-bottom: var(--gap-lg);
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -132,7 +132,7 @@ const t = useTranslations(lang);
 
   .page-title {
     font-family: var(--font-sans);
-    font-size: clamp(56px, 10vw, 140px);
+    font-size: clamp(56px, min(10vw, 15vh), 140px);   /* limitado también por el alto */
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 0.9;

@@ -94,7 +94,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
   .page-header {
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: 148px var(--px) 48px;
+    padding: var(--page-top) var(--px) var(--gap-lg);
     border-bottom: 1.5px solid var(--text);
     display: flex;
     flex-direction: column;
@@ -116,7 +116,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
 
   .page-title {
     font-family: var(--font-sans);
-    font-size: clamp(48px, 8vw, 112px);   /* algo menor que en el listado: los títulos son más largos */
+    font-size: clamp(48px, min(8vw, 12vh), 112px);   /* algo menor que en el listado: los títulos son más largos; limitado también por el alto */
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 0.95;
@@ -141,7 +141,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
   .content {
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: 56px var(--px) 120px;
+    padding: var(--section-y) var(--px) var(--page-bottom);
   }
 
   /* ── Navegación del proyecto ── */
@@ -149,7 +149,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
     max-width: 720px;
     border: 1.5px solid var(--text);
     padding: 24px 28px;
-    margin-bottom: 56px;
+    margin-bottom: var(--section-y);
     display: flex;
     flex-direction: column;
     gap: 16px;

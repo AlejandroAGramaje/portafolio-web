@@ -49,14 +49,16 @@ const t = useTranslations(lang);
   /* ── Hero container ── */
   .hero {
     position: relative;
-    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 120px var(--px) 80px;
+    /* Los espacios dependen del alto de la pantalla (vh) para que la portada
+       quepa entera en un portátil */
+    padding: calc(var(--header-h) +clamp(16px, 4vh, 48px)) var(--px) clamp(24px, 5vh, 80px);
     overflow: hidden;
-    gap: 88px;
+    gap: clamp(24px, 6vh, 88px);
   }
 
   /* ── Cuadrados decorativos ── */
@@ -88,7 +90,7 @@ const t = useTranslations(lang);
 
   .headline {
     font-family: var(--font-sans);
-    font-size: clamp(48px, 5.8vw, 100px);
+    font-size: clamp(48px, min(5.8vw, 10vh), 100px);   /* limitado también por el alto */
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: -0.02em;
@@ -120,7 +122,6 @@ const t = useTranslations(lang);
 
   /* ── Terminal ── */
   .terminal {
-    margin-top: 20px;
     width: 100%;
     max-width: 520px;
     background-color: #1E1E1E;
@@ -168,6 +169,16 @@ const t = useTranslations(lang);
   .terminal-body :global(.ty)      { color: #4EC9B0; }
   .terminal-body :global(.fn-name) { color: #DCDCAA; }
   .terminal-body :global(.str)     { color: #CE9178; }
+
+  /* ── Pantallas bajas (portátiles): terminal más compacta para que quepa
+     sin scroll. min-width evita tocar el diseño de móvil ── */
+  @media (min-width: 601px) and (max-height: 820px) {
+    .terminal-body {
+      padding: 16px 22px 20px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+  }
 
   /* ── Tablet: el nombre puede partirse en varias líneas si no cabe ── */
   @media (max-width: 900px) {
