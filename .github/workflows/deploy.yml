@@ -1,13 +1,9 @@
-name: Deploy
+# Servidor casero: ya no lo llama el CI/CD (la web se publica en GitHub Pages).
+# Queda solo como despliegue manual de versiones antiguas hasta retirar el servidor.
+name: Deploy servidor (manual)
 
 on:
-  # Lo llama el workflow CI/CD cuando publica una imagen nueva
-  workflow_call:
-    inputs:
-      version:
-        type: string
-        required: true
-  # Botón "Run workflow" en la pestaña Actions: primer despliegue o rollback
+  # Botón "Run workflow" en la pestaña Actions: desplegar una imagen que ya exista en GHCR
   workflow_dispatch:
     inputs:
       version:

@@ -24,7 +24,7 @@ Auditoría de `src/`, `astro.config.mjs`, `package.json`, `tsconfig.json` y `pub
 Quedó pendiente de las ramas hechas:
 
 - **Formulario de contacto**: sigue con el ID de ejemplo de Formspree. Pasa a la fase futura de backend propio en `docs/PLAN.md`.
-- **CV**: el botón está oculto con `showResume` en `Header.astro` hasta tener el PDF revisado.
+- **CV**: el botón está oculto con `cv = null` en `src/data/contact.ts` hasta tener el PDF revisado.
 - **Sin decidir**: el texto de la bio, la titulación, Kamal y el nombre "Portfolio".
 
 ## 1. Bugs reales

@@ -52,7 +52,7 @@ Spanish is the default locale and lives unprefixed at the root; English lives un
 ### Components and layout
 
 - `src/layouts/BaseLayout.astro` is the single shell (head, meta/OG, `Header`). Props `title` and `description` are **required**; `noindex` is optional (used by `404.astro`). `<html lang>` and `og:locale` are derived from the URL.
-- `src/components/`: `Header` (nav, language switcher, résumé button hidden via `showResume` until a reviewed PDF exists), `PageHeader` (two-tone title + optional subtitle, used by projects), `TaglineHeader` (two-tone title + pink accent + right-aligned multi-line tagline + rule, used by experience and about), `SectionTitle` (section `h2` as a filled black label, used by experience and about), `ProjectCard` (normal and featured variants), `ProjectArticle` (article page), `views/` (one view per bilingual page).
+- `src/components/`: `Header` (nav, language switcher, résumé button hidden while `cv` is `null` in `src/data/contact.ts`, until a reviewed PDF exists), `PageHeader` (two-tone title + optional subtitle, used by projects), `TaglineHeader` (two-tone title + pink accent + right-aligned multi-line tagline + rule, used by experience and about), `SectionTitle` (section `h2` as a filled black label, used by experience and about), `ProjectCard` (normal and featured variants), `ProjectArticle` (article page), `views/` (one view per bilingual page).
 - `src/pages/404.astro` is one bilingual page (shows ES and EN at once), emitted as `dist/404.html` for nginx, with `noindex`.
 
 ### Styling
@@ -61,28 +61,19 @@ There's no design-system library; each page/component has its own scoped `<style
 
 ## Deployment & CI/CD
 
-The site ships as a Docker image (nginx serving the static build) and is deployed automatically to a self-hosted server. Phased plan and open decisions live in `docs/PLAN.md` (Spanish) — tick items there when completing them.
+The site is published on **GitHub Pages** at `https://alejandroagramaje.me` (custom domain, served at the root: no Astro `base`). The domain is set in the repo's Settings → Pages, not with a `CNAME` file (ignored when deploying from Actions). Migration plan and open items: `docs/PLAN.md` and `docs/AUDITORIA-INFRA.md` (Spanish) — tick items there when completing them.
 
-### Image and nginx
-
-- `Dockerfile`: single stage `nginx:stable-alpine`. It does **not** build the site — it copies `dist/`, so run `npm run build` before `docker build` (CI does both in the same job). `HEALTHCHECK` uses `wget` (no `curl` on Alpine).
-- `.dockerignore` is a whitelist (`*`, `!dist`, `!nginx`): any new file the image needs must be allowed there.
-- `nginx/default.conf` replaces only the `server` block in `conf.d/`:
-  - `try_files $uri $uri/ =404` (Astro emits `route/index.html`) and `absolute_redirect off` (relative redirects, safe behind a tunnel/proxy).
-  - `/_astro/` (hashed assets) cached 1 year `immutable`; everything else `no-cache`.
-  - Security headers are repeated in **every** `location` — an `add_header` inside a `location` drops inherited ones.
-  - `error_page 404 /404.html` serves `src/pages/404.astro`.
+The previous home-server setup (`Dockerfile`, `.dockerignore`, `nginx/`, `infra/`, `deploy.yml`) is **no longer used by CI** and stays only until the server is retired. Don't extend it.
 
 ### Workflows (`.github/workflows/`)
 
 `build.yml` ("CI/CD") runs on PRs and pushes to `main`, chained in one workflow because tags created with `GITHUB_TOKEN` don't trigger other workflows:
 
-1. `build` (PR + main): `npm ci` → `npm run build` → `docker build` without push.
-2. `release` (main only): semantic-release (`.releaserc.json`: commit-analyzer, release-notes-generator, github; no `npm`/`git` plugins, so nothing is committed back to `main`). Creates tag `vX.Y.Z` + GitHub Release.
-3. `image` (only if a version was released): pushes to GHCR (**private** package, lowercase name) with tags `X.Y.Z`, `X.Y`, `X`, `latest`.
-4. `deploy`: calls reusable `deploy.yml`, which joins the tailnet as an ephemeral node (Tailscale OAuth client), sets up SSH from secrets and runs `docker compose -f infra/compose.yml pull && up -d --wait` against the remote daemon via `DOCKER_HOST=ssh://…`. `TAG` (required by `infra/compose.yml`) is the released version.
+1. `build` (PR + main): `npm ci` → `npm run build`; on main it also uploads `dist/` as the Pages artifact.
+2. `release` (main only): semantic-release (`.releaserc.json`: commit-analyzer, release-notes-generator, npm with `npmPublish: false`, git, github). Writes the version to `package.json`/`package-lock.json`, pushes it to `main` as `chore(release): X.Y.Z [skip ci]`, then creates tag `vX.Y.Z` on that commit + GitHub Release. Never bump `version` by hand; `git pull` after each release. The job finds the tag through the parent of the release commit, so re-runs still publish.
+3. `deploy` (only if a version was released): publishes that artifact with `actions/deploy-pages` (environment `github-pages`, `pages: write` + `id-token: write`, no secrets).
 
-Rollback / manual deploy: run `deploy.yml` from the Actions tab (`workflow_dispatch`) with a previous `X.Y.Z`.
+Rollback: `git revert` the merge with a `fix:` commit. `deploy.yml` is manual only and targets the old server.
 
 ### Commits and branching
 
@@ -94,6 +85,5 @@ The repo is public. Never write IPs, hostnames, tailnet names, server users, ser
 
 ## Other notes
 
-- `astro.config.mjs` has a placeholder `site: 'https://example.com'` until the domain is decided (affects sitemap/canonical URLs).
 - `public/favicon.svg` / `favicon.ico` are still the default Astro icons.
 - Pending frontend work and its status: `docs/AUDITORIA-FRONTEND.md`.
