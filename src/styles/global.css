@@ -14,6 +14,7 @@
   --bg:          #F0E8DC;   /* crema cálida — fondo principal */
   --text:        #111009;   /* casi negro con matiz cálido */
   --text-muted:  #665F56;   /* gris medio cálido — 5,2:1 sobre --bg (WCAG AA) */
+  --surface:     #F7F2EA;   /* crema más clara — fondo de paneles (ventana de contacto) */
 
   /* Cuadrados decorativos del hero */
   --deco-pink:   #E8C0BE;
@@ -26,6 +27,28 @@
   /* Layout */
   --max-w:       1200px;
   --px:          clamp(24px, 5vw, 80px);   /* padding lateral responsive */
+
+  /* Espacios verticales que escalan con el ALTO de la pantalla (vh): menos aire
+     en un portátil, más en un monitor grande. Valores de referencia para una
+     ventana de ~950px de alto (sobremesa 1920×1080), entre paréntesis */
+  --header-h:    70px;                                          /* alto del header fijo en escritorio (con su línea) */
+  --page-top:    calc(var(--header-h) + clamp(40px, 7.7vh, 104px));   /* hueco bajo el header (≈148px) */
+  --section-y:   clamp(40px, 6vh, 88px);      /* inicio del contenido, separación entre bloques (≈56px) */
+  --page-bottom: clamp(80px, 12.6vh, 180px);  /* aire al final de la página (≈120px) */
+  --gap-lg:      clamp(32px, 5vh, 72px);      /* separación grande: bajo la cabecera (≈48px) */
+  --gap-xl:      clamp(48px, 7.6vh, 112px);   /* separación muy grande entre bloques (≈72px) */
+}
+
+/* Tablet y móvil: los espacios vuelven a sus valores fijos de siempre, así su
+   diseño no cambia (los @media de cada página siguen afinando en móvil) */
+@media (max-width: 900px) {
+  :root {
+    --page-top:    148px;
+    --section-y:   56px;
+    --page-bottom: 120px;
+    --gap-lg:      48px;
+    --gap-xl:      72px;
+  }
 }
 
 /* ─── Puntos de corte ──────────────────────────────────
@@ -34,7 +57,7 @@
    @media es el diseño de escritorio):
      @media (max-width: 900px)  → tablet: header en dos filas, rejillas a una columna
      @media (max-width: 600px)  → móvil: títulos y paddings más pequeños
-   El header fijo mide unos 75px en escritorio y unos 95px en tablet y móvil. */
+   El header fijo mide unos 70px en escritorio y unos 87px en tablet y móvil. */
 
 /* ─── Base ─────────────────────────────────────────── */
 html {
@@ -43,6 +66,12 @@ html {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
+  /* Barra de scroll oculta: se sigue pudiendo desplazar con rueda, teclado o táctil */
+  scrollbar-width: none;            /* Firefox, Chrome y Edge modernos */
+}
+
+html::-webkit-scrollbar {
+  display: none;                    /* Safari y navegadores WebKit antiguos */
 }
 
 body {

@@ -2,7 +2,8 @@
 // "Sobre mí" (ES y EN). Las páginas sobre-mi.astro y en/about.astro solo la llaman con su idioma.
 // El contenido (bio y stack) está en src/data/about.ts.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHeader from '../PageHeader.astro';
+import TaglineHeader from '../TaglineHeader.astro';
+import SectionTitle from '../SectionTitle.astro';
 import { useTranslations, pick, type Lang } from '../../i18n/utils';
 import { bio, stack } from '../../data/about';
 
@@ -12,6 +13,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+// Índice decorativo de dos cifras: 1 → "01"
+const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <BaseLayout
@@ -20,48 +24,50 @@ const t = useTranslations(lang);
 >
   <div class="page">
 
-    <!-- ── Cabecera (su CSS está en PageHeader) ── -->
-    <PageHeader
+    <!-- ── Cabecera (su CSS está en TaglineHeader) ── -->
+    <TaglineHeader
       solid={t('about.title.solid')}
       outline={t('about.title.outline')}
-      sub={t('about.sub')}
+      tagline={[t('about.tagline.1'), t('about.tagline.2')]}
     />
 
     <div class="content">
 
-      <!-- ── Bio ── -->
+      <!-- ── Bio: un párrafo por fila, numerados ── -->
       <div class="block">
-        <div class="block-label">
-          <span>{t('about.bio')}</span>
-          <div class="label-line"></div>
-        </div>
+        <SectionTitle>{t('about.bio')}</SectionTitle>
 
-        <div class="bio">
-          {bio.map(paragraph => (
-            <p class="bio-p">{pick(paragraph, lang)}</p>
+        <ol class="bio">
+          {bio.map((paragraph, i) => (
+            <li class="bio-row">
+              <span class="bio-num" aria-hidden="true">{num(i)}</span>
+              <p class="bio-p">{pick(paragraph, lang)}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
 
-      <!-- ── Stack técnico ── -->
+      <!-- ── Stack técnico: categoría → tecnologías ── -->
       <div class="block">
-        <div class="block-label">
-          <span>{t('about.stack')}</span>
-          <div class="label-line"></div>
-        </div>
+        <SectionTitle>{t('about.stack')}</SectionTitle>
 
-        <div class="stack">
-          {stack.map(row => (
+        <dl class="stack">
+          {stack.map((row, i) => (
             <div class="stack-row">
-              <span class="stack-category">{pick(row.category, lang)}</span>
-              <div class="stack-pills">
-                {row.items.map(item => (
-                  <span class="pill">{item}</span>
-                ))}
-              </div>
+              <dt class="stack-category">
+                <span class="stack-num" aria-hidden="true">{num(i)}</span>
+                {pick(row.category, lang)}
+              </dt>
+              <dd>
+                <ul class="stack-pills">
+                  {row.items.map(item => (
+                    <li class="pill">{item}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
 
     </div>
@@ -78,88 +84,99 @@ const t = useTranslations(lang);
   .content {
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: 80px var(--px) 120px;
+    padding: var(--gap-xl) var(--px) var(--page-bottom);
     display: flex;
     flex-direction: column;
-    gap: 72px;
+    gap: var(--gap-xl);
   }
 
-  /* ── Bloque ── */
+  /* ── Bloque: etiqueta negra y su caja ── */
   .block {
     display: flex;
     flex-direction: column;
-    gap: 36px;
-  }
-
-  .block-label {
-    display: flex;
-    align-items: center;
     gap: 20px;
   }
 
-  .block-label span {
-    font-family: var(--font-mono);
-    font-size: 24px;
-    font-weight: 400;
-    letter-spacing: 0.18em;
-    color: var(--text-muted);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .label-line {
-    flex: 1;
-    height: 1.5px;
-    background-color: var(--text);
-    opacity: 0.15;
-  }
-
-  /* ── Bio ── */
+  /* ── Bio: caja con borde, filas separadas por líneas finas ── */
   .bio {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    max-width: 640px;
+    list-style: none;
+    border: 1.5px solid var(--text);
+  }
+
+  .bio-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 28px;
+    align-items: start;
+    padding: 28px;
+    border-bottom: 1px solid rgba(17, 16, 9, 0.12);
+  }
+
+  .bio-row:last-child {
+    border-bottom: none;
+  }
+
+  /* Insignia negra con el número — como el año de las tarjetas de experiencia */
+  .bio-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background-color: var(--text);
+    color: var(--bg);
+    padding: 3px 8px;
+    margin-top: 4px;   /* alineada con la primera línea del párrafo */
   }
 
   .bio-p {
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 400;
     line-height: 1.8;
     color: var(--text);
     opacity: 0.8;
+    max-width: 640px;
   }
 
-  /* ── Stack técnico ── */
+  /* ── Stack técnico: tabla con borde ── */
   .stack {
-    display: flex;
-    flex-direction: column;
+    border: 1.5px solid var(--text);
   }
 
   .stack-row {
     display: grid;
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: 260px 1fr;
     gap: 0 32px;
     align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid rgba(17, 16, 9, 0.08);
+    padding: 16px 28px;
+    border-bottom: 1px solid rgba(17, 16, 9, 0.12);
   }
 
-  .stack-row:first-child {
-    border-top: 1px solid rgba(17, 16, 9, 0.08);
+  .stack-row:last-child {
+    border-bottom: none;
   }
 
   .stack-category {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: var(--text-muted);
+    color: var(--text);
     text-transform: uppercase;
   }
 
+  .stack-num {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
   .stack-pills {
+    list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -167,12 +184,12 @@ const t = useTranslations(lang);
 
   .pill {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--text);
     border: 1.5px solid var(--text);
-    padding: 4px 12px;
+    padding: 3px 10px;
     transition: background-color 0.15s ease, color 0.15s ease;
     cursor: default;
   }
@@ -182,25 +199,39 @@ const t = useTranslations(lang);
     color: var(--bg);
   }
 
-  /* ── Móvil: categoría encima de sus pills ── */
+  /* ── Tablet: columna de categoría más estrecha ── */
+  @media (max-width: 900px) {
+    .stack-row {
+      grid-template-columns: 220px 1fr;
+      gap: 0 24px;
+    }
+  }
+
+  /* ── Móvil: paddings menores y categoría encima de sus pills ── */
   @media (max-width: 600px) {
     .content {
-      padding: 56px var(--px) 80px;
-      gap: 56px;
+      padding: 40px var(--px) 80px;
+      gap: 44px;
     }
 
-    .block {
-      gap: 28px;
+    .bio-row {
+      gap: 0 16px;
+      padding: 18px;
     }
 
-    .block-label span {
-      font-size: 18px;
-      letter-spacing: 0.14em;
+    .bio-p {
+      font-size: 14px;
+      line-height: 1.7;
     }
 
     .stack-row {
       grid-template-columns: 1fr;
       gap: 10px 0;
+      padding: 14px 18px;
+    }
+
+    .stack-category {
+      gap: 16px;
     }
   }
 </style>

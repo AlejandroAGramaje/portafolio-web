@@ -1,177 +1,132 @@
 ---
-// Tarjeta de un proyecto para el listado (/proyectos/ y /en/projects/).
-// Dos variantes:
-//   - normal:    número, título y "ver más" arriba; descripción, stack y enlaces debajo.
-//   - destacada: ocupa toda la fila, en dos columnas (izquierda datos, derecha descripción y enlaces).
+// Fila de un proyecto para el listado (/proyectos/ y /en/projects/), en tres columnas:
+//   número en contorno | título, descripción (2 líneas) y stack | acciones apiladas
+// Las acciones son "SABER MÁS" (solo si existe página de detalle), "GITHUB" y,
+// si el proyecto tiene `demo`, "DEMO".
+// data-stack lleva el stack en JSON: lo lee el script de filtro/paginación de ProjectsView.
 import { useTranslations, type Lang } from '../i18n/utils';
 import { descripcion, rutaProyectos, type Proyecto } from '../lib/content';
 
 interface Props {
   proyecto: Proyecto;
   lang: Lang;
-  featured?: boolean;   // true = variante destacada
-  conDetalle: boolean;  // true = existe página de detalle → se pinta el enlace "ver más"
+  conDetalle: boolean;  // true = existe página de detalle → se pinta "SABER MÁS"
 }
 
-const { proyecto, lang, featured = false, conDetalle } = Astro.props;
+const { proyecto, lang, conDetalle } = Astro.props;
 const t = useTranslations(lang);
 
 const { data } = proyecto;
-const num = `#${String(data.order).padStart(2, '0')}`;   // 1 → "#01"
+const num = String(data.order).padStart(2, '0');   // 1 → "01"
 const urlDetalle = `${rutaProyectos(lang)}${proyecto.id}/`;
 const desc = descripcion(proyecto, lang);
 
-// aria-label de los enlaces: "GITHUB →" se repite en cada tarjeta, así que el lector
+// aria-label de los enlaces: "GITHUB →" se repite en cada fila, así que el lector
 // de pantalla necesita saber de qué proyecto es. La clave lleva {title} dentro.
 const label = (key: Parameters<typeof t>[0]) => t(key).replace('{title}', data.title);
 ---
 
-{/* Ojo: el <div> va fuera de la condición a propósito. Si la raíz del componente
-    fuera directamente una expresión {...}, el compilador de Astro quitaría los
-    espacios del texto de los enlaces ("SABER MÁS →" quedaría "SABER MÁS→"). */}
-<div class:list={['card', featured && 'card--featured']}>
-  {featured ? (
-    <>
-      <div class="card-left">
-        <span class="card-num">{num}</span>
-        <h2 class="card-title">{data.title}</h2>
-        <div class="card-pills">
-          {data.stack.map(item => (
-            <span class="pill">{item}</span>
-          ))}
-        </div>
-        {conDetalle && (
-          <a href={urlDetalle} class="card-link" aria-label={label('proj.more.label')}>
-            {t('proj.more')} <span aria-hidden="true">→</span>
-          </a>
-        )}
-      </div>
-      <div class="card-right">
-        <p class="card-desc">{desc}</p>
-        <div class="card-links">
-          <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.github.label')}>
-            {t('proj.github')} <span aria-hidden="true">→</span>
-          </a>
-          {data.demo && (
-            <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.demo.label')}>
-              {t('proj.demo')} <span aria-hidden="true">→</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </>
-  ) : (
-    <>
-      <div class="card-top">
-        <span class="card-num">{num}</span>
-        <h2 class="card-title">{data.title}</h2>
-        {conDetalle && (
-          <a href={urlDetalle} class="card-link" aria-label={label('proj.more.label')}>
-            {t('proj.more')} <span aria-hidden="true">→</span>
-          </a>
-        )}
-      </div>
-      <p class="card-desc">{desc}</p>
-      <div class="card-pills">
-        {data.stack.map(item => (
-          <span class="pill">{item}</span>
-        ))}
-      </div>
-      <div class="card-links">
-        <a href={data.github} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.github.label')}>
-          {t('proj.github')} <span aria-hidden="true">→</span>
-        </a>
-        {data.demo && (
-          <a href={data.demo} class="card-link" target="_blank" rel="noopener noreferrer" aria-label={label('proj.demo.label')}>
-            {t('proj.demo')} <span aria-hidden="true">→</span>
-          </a>
-        )}
-      </div>
-    </>
-  )}
-</div>
+<article class="row" data-stack={JSON.stringify(data.stack)}>
+  <span class="row-num" aria-hidden="true">{num}</span>
+
+  <div class="row-body">
+    <h2 class="row-title">{data.title}</h2>
+    <p class="row-desc">{desc}</p>
+    <ul class="row-pills">
+      {data.stack.map(item => (
+        <li class="pill">{item}</li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="row-actions">
+    {conDetalle && (
+      <a href={urlDetalle} class="action action--primary" aria-label={label('proj.more.label')}>
+        <span>{t('proj.more')}</span> <span aria-hidden="true">→</span>
+      </a>
+    )}
+    <a href={data.github} class="action" target="_blank" rel="noopener noreferrer" aria-label={label('proj.github.label')}>
+      <span>{t('proj.github')}</span> <span aria-hidden="true">→</span>
+    </a>
+    {data.demo && (
+      <a href={data.demo} class="action" target="_blank" rel="noopener noreferrer" aria-label={label('proj.demo.label')}>
+        <span>{t('proj.demo')}</span> <span aria-hidden="true">→</span>
+      </a>
+    )}
+  </div>
+</article>
 
 <style>
-  /* ── Tarjeta base ── */
-  .card {
+  /* ── Fila: número | contenido | acciones ── */
+  .row {
     border: 1.5px solid var(--text);
-    padding: 28px 28px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 32px rgba(17, 16, 9, 0.1);
-  }
-
-  /* ── Tarjeta destacada: ocupa toda la fila, layout horizontal ── */
-  .card--featured {
-    grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 56px;
+    grid-template-columns: 120px 1fr 200px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .row:hover {
+    box-shadow: 6px 6px 0 var(--text);
+  }
+
+  /* El script de ProjectsView oculta las filas filtradas o de otras páginas */
+  .row[hidden] {
+    display: none;
+  }
+
+  /* ── Número grande en contorno ── */
+  .row-num {
+    display: flex;
     align-items: center;
-  }
-
-  .card-left {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .card-right {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    border-left: 1.5px solid rgba(17, 16, 9, 0.12);
-    padding-left: 56px;
-  }
-
-  .card-top {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  /* Número del proyecto — mismo estilo que year-badge en Experience */
-  .card-num {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    justify-content: center;
+    border-right: 1.5px solid var(--text);
+    font-family: var(--font-sans);
+    font-size: 56px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--text);
+    text-stroke: 1.5px var(--text);
   }
 
-  .card-title {
+  /* ── Contenido ── */
+  .row-body {
+    min-width: 0;   /* deja que el texto se recorte en vez de ensanchar la rejilla */
+    padding: 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .row-title {
     font-family: var(--font-sans);
     font-size: clamp(18px, 2vw, 22px);
     font-weight: 700;
     letter-spacing: -0.01em;
+    line-height: 1.15;
     color: var(--text);
-    line-height: 1.1;
   }
 
-  .card--featured .card-title {
-    font-size: clamp(22px, 3vw, 32px);
-  }
-
-  .card-desc {
+  /* Descripción recortada a dos líneas */
+  .row-desc {
     font-family: var(--font-sans);
     font-size: 14px;
-    font-weight: 400;
-    line-height: 1.7;
-    color: var(--text);
-    opacity: 0.7;
+    line-height: 1.6;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
 
-  /* Pills de stack */
-  .card-pills {
+  .row-pills {
+    list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin-top: 2px;
   }
 
   .pill {
@@ -184,55 +139,106 @@ const label = (key: Parameters<typeof t>[0]) => t(key).replace('{title}', data.t
     padding: 3px 10px;
   }
 
-  /* Links GitHub / Demo */
-  .card-links {
+  /* ── Acciones apiladas a la derecha ── */
+  .row-actions {
     display: flex;
-    gap: 24px;
-    margin-top: auto;
-    padding-top: 4px;
+    flex-direction: column;
+    border-left: 1.5px solid var(--text);
   }
 
-  .card-link {
+  .action {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: var(--text-muted);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: color 0.15s ease;
-  }
-
-  .card-link:hover {
+    text-transform: uppercase;
     color: var(--text);
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
   }
 
-  /* ── Tablet: la destacada pasa a una columna; la línea lateral pasa a ir arriba ── */
+  .action + .action {
+    border-top: 1.5px solid var(--text);
+  }
+
+  .action:hover {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  /* "SABER MÁS": bloque negro con texto claro */
+  .action--primary {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  .action--primary:hover {
+    opacity: 0.8;
+  }
+
+  .action:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -5px;
+  }
+
+  .action--primary:focus-visible {
+    outline-color: var(--bg);
+  }
+
+  /* ── Tablet: columnas laterales más estrechas ── */
   @media (max-width: 900px) {
-    .card--featured {
-      grid-template-columns: 1fr;
-      gap: 24px;
+    .row {
+      grid-template-columns: 88px 1fr 160px;
     }
 
-    .card-right {
-      border-left: none;
-      padding-left: 0;
-      border-top: 1.5px solid rgba(17, 16, 9, 0.12);
-      padding-top: 24px;
+    .row-num {
+      font-size: 44px;
+    }
+
+    .row-body {
+      padding: 20px 22px;
     }
   }
 
-  /* ── Móvil ── */
+  /* ── Móvil: número + contenido arriba, acciones abajo en una fila ── */
   @media (max-width: 600px) {
-    .card {
-      padding: 22px 20px 20px;
+    .row {
+      grid-template-columns: 64px 1fr;
     }
 
-    .card-links {
-      flex-wrap: wrap;
-      gap: 12px 24px;
+    .row:hover {
+      box-shadow: none;
+    }
+
+    .row-num {
+      font-size: 32px;
+      align-items: flex-start;
+      padding-top: 20px;
+    }
+
+    .row-body {
+      padding: 18px 18px 20px;
+    }
+
+    .row-actions {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      border-left: none;
+      border-top: 1.5px solid var(--text);
+    }
+
+    .action {
+      padding: 14px 16px;
+    }
+
+    .action + .action {
+      border-top: none;
+      border-left: 1.5px solid var(--text);
     }
   }
 </style>

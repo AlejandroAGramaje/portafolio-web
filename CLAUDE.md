@@ -52,7 +52,7 @@ Spanish is the default locale and lives unprefixed at the root; English lives un
 ### Components and layout
 
 - `src/layouts/BaseLayout.astro` is the single shell (head, meta/OG, `Header`). Props `title` and `description` are **required**; `noindex` is optional (used by `404.astro`). `<html lang>` and `og:locale` are derived from the URL.
-- `src/components/`: `Header` (nav, language switcher, résumé button hidden via `showResume` until a reviewed PDF exists), `PageHeader` (two-tone title + optional subtitle, used by projects and about), `ProjectCard` (normal and featured variants), `ProjectArticle` (article page), `views/` (one view per bilingual page).
+- `src/components/`: `Header` (nav, language switcher, résumé button hidden via `showResume` until a reviewed PDF exists), `PageHeader` (two-tone title + optional subtitle, used by projects), `TaglineHeader` (two-tone title + pink accent + right-aligned multi-line tagline + rule, used by experience and about), `SectionTitle` (section `h2` as a filled black label, used by experience and about), `ProjectCard` (normal and featured variants), `ProjectArticle` (article page), `views/` (one view per bilingual page).
 - `src/pages/404.astro` is one bilingual page (shows ES and EN at once), emitted as `dist/404.html` for nginx, with `noindex`.
 
 ### Styling

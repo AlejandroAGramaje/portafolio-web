@@ -1,20 +1,28 @@
 ---
+// Header fijo, plano sobre el fondo y con una línea fina debajo:
+//   izquierda: logo + ruta de la página actual tipo terminal ("~/sobre-mi" + cursor)
+//   centro:    menú; el enlace activo va como pastilla negra
+//   derecha:   selector de idioma y botón de descarga del CV (si src/data/contact.ts tiene ruta)
+// Su alto total es --header-h en global.css.
 import { getLangFromUrl, useTranslations, getAlternateLangUrl } from '../i18n/utils';
+import { cv } from '../data/contact';
 
 const lang    = getLangFromUrl(Astro.url);
 const t       = useTranslations(lang);
 const altUrl  = getAlternateLangUrl(Astro.url);
 const altLang = lang === 'es' ? 'EN' : 'ES';
 
-// Cambiar a true cuando exista public/cv.pdf
-const showResume = false;
-
 const currentPath = Astro.url.pathname;
 
+// Página actual "de terminal", sin el prefijo de idioma ni las barras de los extremos:
+// /sobre-mi/ → sobre-mi · /en/projects/portafolio-web/ → projects/portafolio-web · / → ''
+const sinIdioma = lang === 'en' ? currentPath.replace(/^\/en(?=\/|$)/, '') : currentPath;
+const ruta = sinIdioma.replace(/^\/+|\/+$/g, '');
+
 const navLinks = [
+  { href: lang === 'en' ? '/en/experience/' : '/experiencia/', label: t('nav.experience') },
   { href: lang === 'en' ? '/en/projects/'   : '/proyectos/',   label: t('nav.projects')   },
   { href: lang === 'en' ? '/en/about/'      : '/sobre-mi/',    label: t('nav.about')      },
-  { href: lang === 'en' ? '/en/experience/' : '/experiencia/', label: t('nav.experience') },
   { href: lang === 'en' ? '/en/contact/'    : '/contacto/',    label: t('nav.contact')    },
 ];
 ---
@@ -22,18 +30,27 @@ const navLinks = [
 <header class="header">
   <div class="header-inner">
 
-    <a href={lang === 'en' ? '/en/' : '/'} class="logo">ENGINEER_CORE</a>
+    <div class="brand">
+      <a href={lang === 'en' ? '/en/' : '/'} class="logo">ENGINEER_CORE</a>
+      {/* Decorativa: la página actual ya la anuncia el aria-current del menú */}
+      <span class="path" aria-hidden="true">
+        <span class="path-text"><span class="path-home">~/</span><span class="path-page">{ruta}</span></span><span class="cursor"></span>
+      </span>
+    </div>
 
-        <nav class="nav" aria-label={t('nav.label')}>
-          {navLinks.map(link => (
-           <a
-              href={link.href}
-              class:list={['nav-link', { active: currentPath.startsWith(link.href) }]}
-              aria-current={currentPath.startsWith(link.href) ? 'page' : undefined}
-            >
-              {link.label}
-            </a>
-          ))}
+    <nav class="nav" aria-label={t('nav.label')}>
+      {navLinks.map(link => {
+        const active = currentPath.startsWith(link.href);
+        return (
+          <a
+            href={link.href}
+            class:list={['nav-link', { active }]}
+            aria-current={active ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        );
+      })}
     </nav>
 
     <div class="header-actions">
@@ -44,9 +61,11 @@ const navLinks = [
           <span class="flip-back">{lang.toUpperCase()}</span>
         </span>
       </a>
-      <!-- CV -->
-      {showResume && (
-        <a href="/cv.pdf" class="resume-btn" download>{t('nav.resume')}</a>
+      <!-- CV: solo si src/data/contact.ts tiene la ruta del PDF -->
+      {cv && (
+        <a href={cv} class="resume-btn" download type="application/pdf">
+          <span>{t('nav.resume')}</span> <span aria-hidden="true">↓</span>
+        </a>
       )}
     </div>
 
@@ -54,32 +73,43 @@ const navLinks = [
 </header>
 
 <style>
+  /* ── Barra fija a todo el ancho: el fondo tapa el contenido al hacer scroll ── */
   .header {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 100;
+    padding: 0 var(--px);
     background-color: var(--bg);
   }
 
+  /* Mismo ancho que el contenido; la línea de abajo va alineada con él */
   .header-inner {
-    max-width: var(--max-w);
+    max-width: calc(var(--max-w) - 2 * var(--px));
     margin: 0 auto;
-    padding: 18px var(--px);
+    padding: 18px 0 17px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 32px;
+    gap: 24px;
+    border-bottom: 1.5px solid var(--text);
   }
 
-  /* ── Logo ── */
+  /* ── Logo + ruta ── */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
   .logo {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    border: 2px solid var(--text);
+    border: 1.5px solid var(--text);
     padding: 7px 12px;
     white-space: nowrap;
     transition: background-color 0.2s ease, color 0.2s ease;
@@ -90,142 +120,251 @@ const navLinks = [
     color: var(--bg);
   }
 
-  /* ── Nav ── */
+  .logo:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* Ruta tipo terminal: "~/" apagado, la página en negrita, cursor de bloque */
+  .path {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .path-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;   /* slugs largos: se recortan, el cursor sigue visible */
+  }
+
+  .path-home {
+    color: var(--text-muted);
+  }
+
+  .path-page {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .cursor {
+    flex-shrink: 0;
+    width: 7px;
+    height: 14px;
+    background-color: var(--text);
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+  }
+
+  /* ── Menú: el activo va como pastilla negra ── */
   .nav {
     display: flex;
     align-items: center;
-    gap: 44px;
-    min-width: 420px;        /* ← ancho mínimo del nav más largo (español) */
-    justify-content: center; /* ← centra los links dentro del ancho fijo */
+    justify-content: center;
+    gap: 8px;
   }
 
   .nav-link {
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--text-muted);
-    transition: color 0.2s ease;
+    padding: 7px 12px;
+    white-space: nowrap;
+    transition: color 0.2s ease, background-color 0.2s ease;
   }
 
-  .nav-link:hover,
-  .nav-link.active {
+  .nav-link:hover {
     color: var(--text);
   }
 
-  /* ── Acciones derecha (toggle + resume) ── */
+  .nav-link.active {
+    font-weight: 700;
+    color: var(--bg);
+    background-color: var(--text);
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* ── Acciones derecha (idioma + CV) ── */
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   /* Botón de idioma — flip 3D */
-.lang-toggle {
-  perspective: 120px;
-  display: flex;           /* ← era inline-block */
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 32px;
-  flex-shrink: 0;
-  text-decoration: none;
-}
-
-.flip-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.lang-toggle:hover .flip-inner {
-  transform: rotateY(180deg);
-}
-
-.flip-front,
-.flip-back {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-/* Cara delantera — borde, fondo transparente */
-.flip-front {
-  color: var(--text);
-  border: 1.5px solid var(--text);
-}
-
-/* Cara trasera — relleno negro, texto crema */
-.flip-back {
-  background-color: var(--text);
-  color: var(--bg);
-  transform: rotateY(180deg);
-}
-
-  /* ── Botón RESUME ── */
-  .resume-btn:hover {
-    opacity: 0.75;
+  .lang-toggle {
+    perspective: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 32px;
+    flex-shrink: 0;
   }
 
-  .resume-btn {
-    font-family: var(--font-sans);
-    font-size: 13px;
+  .lang-toggle:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .lang-toggle:hover .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-front,
+  .flip-back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Cara delantera — borde, fondo transparente */
+  .flip-front {
+    color: var(--text);
+    border: 1.5px solid var(--text);
+  }
+
+  /* Cara trasera — relleno negro, texto crema */
+  .flip-back {
     background-color: var(--text);
     color: var(--bg);
-    padding: 10px 22px;
-    transition: opacity 0.2s ease;
-    white-space: nowrap;
-    min-width: 148px;        /* ← ancho mínimo del texto más largo (CURRÍCULUM) */
-    text-align: center;      /* ← centra el texto dentro del ancho fijo */
+    transform: rotateY(180deg);
   }
 
-  /* ── Tablet: el menú baja a una segunda fila a ancho completo ── */
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner { transition: none; }
+  }
+
+  /* ── Botón de descarga del CV: rosa con borde negro ── */
+  .resume-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    min-width: 148px;      /* ancho del texto más largo (CURRÍCULUM): no cambia al cambiar de idioma */
+    padding: 0 16px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    background-color: var(--deco-pink);
+    border: 1.5px solid var(--text);
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .resume-btn:hover {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  .resume-btn:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* ── Tablet: el menú baja a una segunda fila, sobre la línea ── */
   @media (max-width: 900px) {
     .header-inner {
       flex-wrap: wrap;
-      gap: 12px 16px;
-      padding: 14px var(--px);
+      gap: 10px 12px;
+      padding: 12px 0 10px;
     }
 
-    /* order: 3 → el nav va detrás del logo y del botón de idioma (fila 1) */
+    .brand {
+      flex: 1;
+    }
+
+    /* order: 3 → el menú va detrás del logo y de las acciones (fila 1) */
     .nav {
       order: 3;
       flex-basis: 100%;
-      min-width: 0;
       justify-content: flex-start;
-      gap: 32px;
+      gap: 4px;
+    }
+
+    .nav-link {
+      padding: 5px 10px;
     }
 
     .resume-btn {
       min-width: 0;
-      padding: 8px 16px;
+      padding: 0 12px;
     }
   }
 
-  /* ── Móvil: enlaces más pequeños y repartidos por todo el ancho ── */
+  /* ── Móvil: enlaces y pastilla más pequeños, repartidos por todo el ancho ── */
   @media (max-width: 600px) {
+    .brand {
+      gap: 8px;
+    }
+
+    .logo {
+      font-size: 11px;
+      padding: 6px 8px;
+    }
+
+    /* La ruta no cabe entera junto al logo y los botones: se oculta (es decorativa) */
+    .path {
+      display: none;
+    }
+
     .nav {
       justify-content: space-between;
-      flex-wrap: wrap;          /* por si un idioma no cabe en 320px */
-      gap: 8px 12px;
+      flex-wrap: wrap;   /* por si un idioma no cabe en 320px */
+      gap: 4px 2px;
     }
 
     .nav-link {
       font-size: 11px;
-      letter-spacing: 0.06em;
-      white-space: nowrap;      /* "SOBRE MÍ" no se parte en dos líneas */
+      letter-spacing: 0.04em;
+      padding: 4px 6px;
+    }
+
+    /* Sin pastilla, el primer y el último enlace quedan alineados con el borde */
+    .nav-link:not(.active):first-child { padding-left: 0; }
+    .nav-link:not(.active):last-child  { padding-right: 0; }
+
+    .resume-btn {
+      padding: 0 10px;
+      font-size: 11px;
+      gap: 6px;
     }
   }
 </style>
