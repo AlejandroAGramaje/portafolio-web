@@ -45,7 +45,7 @@ Severidad: **alta** = arreglarlo ya; **media** = pronto; **baja** = mejora.
 | I9 | baja | Node 22 en el CI y Node 24 en local, sin `.nvmrc` ni `engines` | `build.yml`, `package.json` | `node -v` frente a `node-version: 22` |
 | I10 | baja | El log **público** de la ejecución `47157916957` muestra el usuario de despliegue del servidor en claro (era anterior al secret). Pierde importancia al retirar el servidor y borrar ese usuario, pero se puede borrar | GitHub Actions | `gh run view 47157916957 --log-failed` (no lo pegues en ningún sitio) |
 | I11 | baja | `actions/checkout` deja el token guardado en `.git/config` en jobs que no hacen push | `build.yml` | Lectura del workflow |
-| I12 | info | `version` de `package.json` = `0.0.1` mientras el tag es `v1.3.1` (pendiente en PLAN.md) | `package.json` | — |
+| I12 | info | `version` de `package.json` = `0.0.1` mientras el tag es `v1.3.1`. **Corregido en el repo, pendiente de la primera release**: semantic-release escribe la versión en `main` con un commit `chore(release)`. Ojo con I2: el ruleset bloquearía ese push si no se añade una excepción (ver PLAN.md) | `package.json`, `.releaserc.json`, `build.yml` | `git show vX.Y.Z:package.json` muestra `X.Y.Z` |
 | I13 | info | No hay linter en el CI (fase futura en PLAN.md); sin Docker ya no hace falta `hadolint` | — | — |
 
 > Visibilidad del paquete en GHCR: el token de `gh` no tiene `read:packages` y no se ha podido consultar. Una petición anónima de token devuelve `401`, lo que encaja con que sea privado. Da igual: se borra en la limpieza (6.3).

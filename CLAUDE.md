@@ -78,8 +78,8 @@ The site ships as a Docker image (nginx serving the static build) and is deploye
 `build.yml` ("CI/CD") runs on PRs and pushes to `main`, chained in one workflow because tags created with `GITHUB_TOKEN` don't trigger other workflows:
 
 1. `build` (PR + main): `npm ci` → `npm run build` → `docker build` without push.
-2. `release` (main only): semantic-release (`.releaserc.json`: commit-analyzer, release-notes-generator, github; no `npm`/`git` plugins, so nothing is committed back to `main`). Creates tag `vX.Y.Z` + GitHub Release.
-3. `image` (only if a version was released): pushes to GHCR (**private** package, lowercase name) with tags `X.Y.Z`, `X.Y`, `X`, `latest`.
+2. `release` (main only): semantic-release (`.releaserc.json`: commit-analyzer, release-notes-generator, npm with `npmPublish: false`, git, github). Writes the version to `package.json`/`package-lock.json`, pushes it to `main` as `chore(release): X.Y.Z [skip ci]`, then creates tag `vX.Y.Z` on that commit + GitHub Release. Never bump `version` by hand; `git pull` after each release. The job finds the tag through the parent of the release commit, so re-runs still publish.
+3. `image` (only if a version was released): checks out the released tag and pushes to GHCR (**private** package, lowercase name) with tags `X.Y.Z`, `X.Y`, `X`, `latest`.
 4. `deploy`: calls reusable `deploy.yml`, which joins the tailnet as an ephemeral node (Tailscale OAuth client), sets up SSH from secrets and runs `docker compose -f infra/compose.yml pull && up -d --wait` against the remote daemon via `DOCKER_HOST=ssh://…`. `TAG` (required by `infra/compose.yml`) is the released version.
 
 Rollback / manual deploy: run `deploy.yml` from the Actions tab (`workflow_dispatch`) with a previous `X.Y.Z`.

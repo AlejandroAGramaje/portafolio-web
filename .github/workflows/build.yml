@@ -49,7 +49,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write       # crear tag y GitHub Release
+      contents: write       # commit de versión en main, tag y GitHub Release
       issues: write         # comentar en issues incluidas en la release
       pull-requests: write  # comentar en PRs incluidas en la release
     outputs:
@@ -69,14 +69,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npx --yes semantic-release@24
-          # Si HEAD tiene un tag vX.Y.Z, es que hay versión (nueva o re-ejecución)
-          TAG=$(git tag --points-at HEAD --list 'v*' | head -n1)
+          npx --yes -p semantic-release@24 -p @semantic-release/git@10.0.1 semantic-release
+          # El tag apunta al commit "chore(release)", hijo directo del commit del evento.
+          # Se busca por ese padre (y no en HEAD) para que "Re-run all jobs" también lo encuentre.
+          # Si package.json ya tenía la versión, no hay commit y el tag queda en el propio evento.
+          TAG=$(git for-each-ref 'refs/tags/v*' --format='%(refname:short)' | while read -r t; do
+            commit=$(git rev-parse "$t^{commit}")
+            parent=$(git rev-parse --verify --quiet "$t^1" || true)
+            subject=$(git log -1 --format=%s "$t")
+            if [ "$commit" = "$GITHUB_SHA" ] ||
+               { [ "$parent" = "$GITHUB_SHA" ] && [[ "$subject" == "chore(release): "* ]]; }; then
+              echo "$t"
+            fi
+          done | tail -n1)
           if [ -n "$TAG" ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
             echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
+            # Con main por delante, semantic-release no publica y termina sin error: avisar
+            if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+              echo "::warning::main ha avanzado desde este commit y no tiene versión: no se publica nada en esta ejecución."
+            fi
           fi
 
   # 3) Publicar la imagen versionada en GHCR. Solo si hubo versión.
@@ -89,6 +103,8 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: v${{ needs.release.outputs.version }} # el commit de la release, con su package.json
 
       - uses: actions/setup-node@v5
         with:
