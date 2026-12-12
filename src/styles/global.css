@@ -14,6 +14,7 @@
   --bg:          #F0E8DC;   /* crema cálida — fondo principal */
   --text:        #111009;   /* casi negro con matiz cálido */
   --text-muted:  #665F56;   /* gris medio cálido — 5,2:1 sobre --bg (WCAG AA) */
+  --surface:     #F7F2EA;   /* crema más clara — fondo de paneles (ventana de contacto) */
 
   /* Cuadrados decorativos del hero */
   --deco-pink:   #E8C0BE;
@@ -30,7 +31,7 @@
   /* Espacios verticales que escalan con el ALTO de la pantalla (vh): menos aire
      en un portátil, más en un monitor grande. Valores de referencia para una
      ventana de ~950px de alto (sobremesa 1920×1080), entre paréntesis */
-  --header-h:    75px;                                          /* alto del header fijo en escritorio */
+  --header-h:    70px;                                          /* alto del header fijo en escritorio (con su línea) */
   --page-top:    calc(var(--header-h) + clamp(40px, 7.7vh, 104px));   /* hueco bajo el header (≈148px) */
   --section-y:   clamp(40px, 6vh, 88px);      /* inicio del contenido, separación entre bloques (≈56px) */
   --page-bottom: clamp(80px, 12.6vh, 180px);  /* aire al final de la página (≈120px) */
@@ -56,7 +57,7 @@
    @media es el diseño de escritorio):
      @media (max-width: 900px)  → tablet: header en dos filas, rejillas a una columna
      @media (max-width: 600px)  → móvil: títulos y paddings más pequeños
-   El header fijo mide unos 75px en escritorio y unos 95px en tablet y móvil. */
+   El header fijo mide unos 70px en escritorio y unos 87px en tablet y móvil. */
 
 /* ─── Base ─────────────────────────────────────────── */
 html {

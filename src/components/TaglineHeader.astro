@@ -1,9 +1,8 @@
 ---
 // Cabecera de página con título a dos tonos, línea de acento rosa, separador
 // vertical y un tagline de varias líneas alineado a la derecha; debajo, una regla.
-// La usan experiencia (ExperienceView) y sobre mí (AboutView).
+// La usan experiencia, sobre mí, proyectos y contacto (sus vistas en views/).
 // Si el título son dos palabras, el espacio va al final de `solid` (p. ej. 'SOBRE ').
-// Proyectos usa PageHeader (título + subtítulo, sin tagline).
 interface Props {
   solid: string;      // parte del título en color sólido
   outline: string;    // parte del título en contorno
@@ -35,8 +34,10 @@ const { solid, outline, tagline } = Astro.props;
     margin: 0 auto;
     padding: var(--page-top) var(--px) 32px;
     display: grid;
-    grid-template-columns: 1fr 1.5px 280px;
-    gap: 0 48px;
+    /* Título | separador | tagline. El tagline mide lo que su línea más larga
+       (auto), así el separador queda justo a su izquierda y no pegado al título */
+    grid-template-columns: 1fr auto auto;
+    gap: 0 40px;
     align-items: center;
   }
 
@@ -88,15 +89,13 @@ const { solid, outline, tagline } = Astro.props;
     text-align: right;
   }
 
-  /* Regla horizontal bajo la cabecera */
+  /* Regla horizontal bajo la cabecera, a todo el ancho de la ventana.
+     (Antes tenía max-width + margin-left/right: los márgenes laterales anulaban
+     el "margin: 0 auto", así que salía pegada a la izquierda y no llegaba al final) */
   .header-rule {
-    max-width: var(--max-w);
-    margin: 0 auto;
     height: 1.5px;
     background-color: var(--text);
     opacity: 0.15;
-    margin-left: var(--px);
-    margin-right: var(--px);
   }
 
   /* ── Tablet: título arriba y tagline debajo, sin separador vertical ── */

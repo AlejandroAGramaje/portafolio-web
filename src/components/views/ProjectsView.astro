@@ -1,0 +1,429 @@
+---
+// Listado de proyectos (ES y EN). Las páginas proyectos/index.astro y
+// en/projects/index.astro solo la llaman con su idioma.
+// Cada fila es un ProjectCard. Filtro por tecnología y paginación van en cliente
+// (script al final): sin JS se ven todos los proyectos, sin filtros ni paginación.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TaglineHeader from '../TaglineHeader.astro';
+import ProjectCard from '../ProjectCard.astro';
+import { useTranslations, type Lang } from '../../i18n/utils';
+import { getProyectos, getProyectosConDetalle } from '../../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Proyectos por página (el script lo lee de data-per-page)
+const POR_PAGINA = 6;
+
+// Proyectos ordenados por "order" (sin borradores en la build)
+const proyectos = await getProyectos();
+
+// Proyectos con página de detalle (existe articulos/<lang>/<proyecto>/index.md)
+const conDetalle = await getProyectosConDetalle(lang);
+
+// Filtros: las tecnologías del campo `stack`, de la más usada a la menos
+// (empates por orden alfabético). Así nunca hay un filtro que deje la lista vacía.
+const usos = new Map<string, number>();
+for (const p of proyectos) {
+  for (const tec of p.data.stack) usos.set(tec, (usos.get(tec) ?? 0) + 1);
+}
+const filtros = [...usos.keys()].sort(
+  (a, b) => usos.get(b)! - usos.get(a)! || a.localeCompare(b, lang)
+);
+
+// Textos que necesita el script (con sus huecos {n}, {from}...)
+const textos = {
+  countOne:   t('proj.count.one'),
+  countOther: t('proj.count.other'),
+  showing:    t('proj.showing'),
+  page:       t('proj.pages.page'),
+};
+
+const total = proyectos.length;
+const cuenta = (total === 1 ? t('proj.count.one') : t('proj.count.other')).replace('{n}', String(total));
+const mostrando = t('proj.showing')
+  .replace('{from}', String(total ? 1 : 0))
+  .replace('{to}', String(total))
+  .replace('{total}', String(total));
+---
+
+<BaseLayout
+  title={t('proj.meta.title')}
+  description={t('proj.meta.description')}
+>
+  <div class="page">
+
+    <TaglineHeader
+      solid={t('proj.title.solid')}
+      outline={t('proj.title.outline')}
+      tagline={[t('proj.tagline.1'), t('proj.tagline.2'), t('proj.tagline.3')]}
+    />
+
+    <div class="content">
+
+      {/* Sin proyectos: estado vacío. Con proyectos: filtros, lista y paginación */}
+      {total === 0 ? (
+        <div class="empty">
+          <span class="empty-num">#</span>
+          <p class="empty-text">
+            {t('proj.empty')}<br />
+            {t('proj.soon')}
+          </p>
+        </div>
+      ) : (
+        <div class="projects" data-projects data-per-page={POR_PAGINA} data-i18n={JSON.stringify(textos)}>
+
+          {/* ── Barra de filtros + contador ── */}
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label={t('proj.filter.label')} data-filters hidden>
+              <button type="button" class="chip" data-filter="" aria-pressed="true">
+                {t('proj.filter.all')}
+              </button>
+              {filtros.map(tec => (
+                <button type="button" class="chip" data-filter={tec} aria-pressed="false">
+                  {tec}
+                </button>
+              ))}
+            </div>
+            <p class="counter" aria-live="polite" data-count>{cuenta}</p>
+          </div>
+
+          {/* ── Lista ── */}
+          <div class="list" data-list>
+            {proyectos.map(p => (
+              <ProjectCard proyecto={p} lang={lang} conDetalle={conDetalle.has(p.id)} />
+            ))}
+          </div>
+
+          {/* ── Pie: "mostrando" + paginación ── */}
+          <div class="footer">
+            <p class="showing" data-showing>{mostrando}</p>
+            <nav class="pager" aria-label={t('proj.pages.label')} data-pager hidden>
+              <button type="button" class="page-btn" data-prev aria-label={t('proj.pages.prev')}>
+                <span aria-hidden="true">←</span>
+              </button>
+              <span class="page-nums" data-pages></span>
+              <button type="button" class="page-btn" data-next aria-label={t('proj.pages.next')}>
+                <span aria-hidden="true">→</span>
+              </button>
+            </nav>
+          </div>
+
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Filtro por tecnología + paginación, todo en cliente.
+  // Las filas se ocultan con el atributo `hidden`; el HTML de la build trae todas visibles.
+  const root = document.querySelector<HTMLElement>('[data-projects]');
+
+  if (root) {
+    const perPage = Number(root.dataset.perPage) || 6;
+    const txt = JSON.parse(root.dataset.i18n ?? '{}') as Record<string, string>;
+
+    const rows      = [...root.querySelectorAll<HTMLElement>('[data-stack]')];
+    const chips     = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const filters   = root.querySelector<HTMLElement>('[data-filters]')!;
+    const countEl   = root.querySelector<HTMLElement>('[data-count]')!;
+    const showingEl = root.querySelector<HTMLElement>('[data-showing]')!;
+    const pager     = root.querySelector<HTMLElement>('[data-pager]')!;
+    const pagesEl   = root.querySelector<HTMLElement>('[data-pages]')!;
+    const prevBtn   = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const nextBtn   = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const list      = root.querySelector<HTMLElement>('[data-list]')!;
+
+    const stacks = rows.map((row) => JSON.parse(row.dataset.stack ?? '[]') as string[]);
+    const fill = (s: string, vals: Record<string, number>) =>
+      Object.entries(vals).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), s);
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    let filter = '';
+    let page = 1;
+
+    function render(focus?: 'prev' | 'next' | number) {
+      const matches = rows.filter((_, i) => !filter || stacks[i].includes(filter));
+      const total = matches.length;
+      const pages = Math.max(1, Math.ceil(total / perPage));
+      page = Math.min(page, pages);
+
+      const start = (page - 1) * perPage;
+      const visible = new Set(matches.slice(start, start + perPage));
+      rows.forEach((row) => { row.hidden = !visible.has(row); });
+
+      countEl.textContent = fill(total === 1 ? txt.countOne : txt.countOther, { n: total });
+      showingEl.textContent = fill(txt.showing, {
+        from: total ? start + 1 : 0,
+        to: Math.min(start + perPage, total),
+        total,
+      });
+
+      // Botones de página (solo si hay más de una)
+      pager.hidden = pages <= 1;
+      pagesEl.replaceChildren(...Array.from({ length: pages }, (_, i) => {
+        const n = i + 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'page-btn';
+        btn.dataset.page = String(n);
+        btn.textContent = pad(n);
+        btn.setAttribute('aria-label', fill(txt.page, { page: n }));
+        if (n === page) btn.setAttribute('aria-current', 'page');
+        return btn;
+      }));
+      prevBtn.disabled = page === 1;
+      nextBtn.disabled = page === pages;
+
+      // Al repintar, el foco no se pierde: vuelve al botón pulsado
+      // (o a la página actual si ese botón ha quedado desactivado)
+      if (focus !== undefined) {
+        const target =
+          focus === 'prev' && !prevBtn.disabled ? prevBtn :
+          focus === 'next' && !nextBtn.disabled ? nextBtn :
+          pagesEl.querySelector<HTMLButtonElement>(`[data-page="${page}"]`);
+        target?.focus();
+      }
+    }
+
+    function goTo(n: number, focus: 'prev' | 'next' | number) {
+      page = n;
+      render(focus);
+      // Si el principio de la lista ha quedado por encima de la pantalla, se sube a él
+      if (list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: 'start' });
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        filter = chip.dataset.filter ?? '';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        page = 1;
+        render();
+      });
+    });
+
+    prevBtn.addEventListener('click', () => goTo(page - 1, 'prev'));
+    nextBtn.addEventListener('click', () => goTo(page + 1, 'next'));
+    pagesEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
+      if (btn) goTo(Number(btn.dataset.page), Number(btn.dataset.page));
+    });
+
+    filters.hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  /* ── Página ── */
+  .page {
+    min-height: 100vh;
+  }
+
+  /* La cabecera (TaglineHeader) y las filas (ProjectCard) llevan su propio CSS */
+
+  /* ── Contenido ── */
+  .content {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: var(--gap-lg) var(--px) var(--page-bottom);   /* menos aire bajo la regla del hero, como en el diseño */
+  }
+
+  .projects {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ── Barra de filtros ── */
+  .toolbar {
+    display: flex;
+    align-items: flex-start;   /* si los filtros ocupan dos filas, el contador se queda en la primera */
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-top: 20px;
+    border-top: 1.5px solid var(--text);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    background-color: transparent;
+    border: 1.5px solid var(--text);
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .chip:hover,
+  .chip[aria-pressed="true"] {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  .chip:focus-visible,
+  .pager :global(.page-btn:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* Contador y "mostrando": etiquetas mono en mayúsculas */
+  .counter,
+  .showing {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .counter {
+    margin-left: auto;
+    padding-top: 8px;   /* centrado con la primera fila de filtros */
+  }
+
+  /* ── Lista de filas ── */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-margin-top: calc(var(--header-h) + 24px);   /* que no quede bajo el header fijo */
+  }
+
+  /* ── Pie: "mostrando" + paginación ── */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .pager {
+    display: flex;
+    gap: 8px;
+  }
+
+  .pager[hidden] {
+    display: none;
+  }
+
+  .page-nums {
+    display: flex;
+    gap: 8px;
+  }
+
+  /* Botones cuadrados; los de número los crea el script (sin scope: :global) */
+  .pager :global(.page-btn) {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    background-color: transparent;
+    border: 1.5px solid var(--text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .pager :global(.page-btn:hover:not(:disabled)),
+  .pager :global(.page-btn[aria-current="page"]) {
+    background-color: var(--text);
+    color: var(--bg);
+  }
+
+  .pager :global(.page-btn:disabled) {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* ── Estado vacío ── */
+  .empty {
+    border: 1.5px solid var(--text);
+    padding: 64px 48px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    opacity: 0.5;
+  }
+
+  .empty-num {
+    font-family: var(--font-mono);
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .empty-text {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  /* ── Tablet: el contador baja debajo de los filtros ── */
+  @media (max-width: 900px) {
+    .toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .counter {
+      margin-left: 0;
+      padding-top: 0;
+    }
+  }
+
+  /* ── Móvil ── */
+  @media (max-width: 600px) {
+    .content {
+      padding: 40px var(--px) 80px;
+    }
+
+    .list {
+      scroll-margin-top: 112px;   /* header de ~95px en móvil */
+    }
+
+    .footer {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
+
+    .empty {
+      padding: 40px 24px;
+      gap: 24px;
+    }
+
+    .empty-num  { font-size: 48px; }
+    .empty-text { font-size: 16px; }
+  }
+</style>

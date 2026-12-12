@@ -15,7 +15,7 @@ const proyectos = defineCollection({
     stack:          z.array(z.string()),
     github:         z.string().url(),
     demo:           z.string().url().optional(),
-    featured:       z.boolean().default(false), // solo uno: el primero según `order` va destacado
+    featured:       z.boolean().default(false), // sin uso visual en el listado actual (filas iguales)
     order:          z.number().default(99),
     draft:          z.boolean().default(false), // true = solo se ve en `npm run dev`, no en la build
   }),
