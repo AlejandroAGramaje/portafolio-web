@@ -1,4 +1,20 @@
-# Plan de despliegue: portafolio en servidor casero
+# Plan de despliegue del portafolio
+
+## Migración a GitHub Pages (en curso)
+
+La web pasa a publicarse en GitHub Pages con el dominio `alejandroagramaje.me`. Las fases 1, 3 y 4 de más abajo describen el servidor casero, que se retira al terminar. Detalle en `docs/AUDITORIA-INFRA.md` (secciones 5 y 6); al usar dominio propio, **no hace falta** renombrar el repo ni usar `base` (5.4).
+
+- [x] Registrar el dominio, verificarlo en GitHub y configurar los DNS (4 registros A y CNAME de `www`).
+- [x] Pages con Source "GitHub Actions" y dominio propio.
+- [x] `build.yml` publica en Pages (`build` → `release` → `deploy`) y `site` apunta al dominio.
+- [ ] Comprobar la web publicada: estilos, menú, selector de idioma, 404 y HTTPS (también en `www`).
+- [ ] Marcar *Enforce HTTPS*.
+- [ ] Retirar el servidor: checklist 6.3 de la auditoría.
+- [ ] Borrar `Dockerfile`, `.dockerignore`, `nginx/`, `infra/` y `deploy.yml`.
+- [ ] Actualizar el artículo del proyecto (ES y EN), que aún describe Docker y el servidor.
+- [ ] Renovar el dominio antes de que caduque (el primer año es gratis).
+
+## Servidor casero (se retira)
 
 Objetivo: cada versión nueva en `main` construye una imagen Docker (Astro estático servido por nginx), la publica en GHCR y la despliega automáticamente en el servidor de casa, al que GitHub Actions accede vía Tailscale.
 
@@ -19,12 +35,12 @@ push a main ──► build ──► release (semantic-release) ──► ¿ver
 
 ## Decisiones abiertas
 
-- [ ] **Exposición pública**: solo dentro del tailnet, Tailscale Funnel o dominio propio (túnel / reverse proxy). Determina el `site` de `astro.config.mjs`.
+- [x] **Exposición pública**: GitHub Pages con dominio propio.
 - [x] **Visibilidad de la imagen en GHCR**: **privada**. El deploy hace `docker login ghcr.io` en el runner con el `GITHUB_TOKEN` del workflow (`packages: read`); el servidor no guarda ningún token.
 
 ## Fase 0 — Preparación
 
-- [ ] Definir la URL final y actualizar `site` en `astro.config.mjs` (depende de la exposición pública).
+- [x] Definir la URL final y actualizar `site` en `astro.config.mjs`.
 - [x] Verificar que `npm run build` pasa (lo comprueba el job `build` del CI en cada PR).
 
 ## Fase 1 — Dockerizar

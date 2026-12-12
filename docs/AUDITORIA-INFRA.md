@@ -8,8 +8,8 @@ Auditoría de `Dockerfile`, `.dockerignore`, `nginx/default.conf`, `.github/work
 
 | Paso (sección 6) | Estado | Versión |
 |---|---|---|
-| P0 — decidir la URL y activar Pages | Pendiente | — |
-| 1 — `feat/github-pages` | Pendiente | minor (primera publicación en Pages) |
+| P0 — decidir la URL y activar Pages | Hecho: dominio propio `alejandroagramaje.me`, sin renombrar el repo | — |
+| 1 — `feat/github-pages` (hecha en `fix/arreglos-infra`) | Pendiente de publicar | minor (primera publicación en Pages) |
 | 2 — `chore/retirar-docker` | Pendiente | sin versión |
 | 3 — `docs/infra-github-pages` | Pendiente | sin versión |
 | 4 — `fix/articulo-infraestructura` | Pendiente | parche |
