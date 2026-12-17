@@ -4,6 +4,5 @@ description: "Portafolio web construido con Astro, siendo una página web estát
 description_en: "Web portfolio built with Astro. It's a static website served using Nginx with Docker, which is automatically deployed to my own server using GitHub Actions."
 stack: ["Astro", "Docker", "Nginx", "GitHub Actions", "semantic-release", "Tailscale"]
 github: "https://github.com/AlejandroAGramaje/portafolio-web"
-featured: false
 order: 1
 ---
