@@ -29,11 +29,11 @@ Spanish is the default locale and lives unprefixed at the root; English lives un
 | `src/pages/sobre-mi.astro` | `src/pages/en/about.astro` | `views/AboutView.astro` |
 | `src/pages/experiencia.astro` | `src/pages/en/experience.astro` | `views/ExperienceView.astro` |
 | `src/pages/contacto.astro` | `src/pages/en/contact.astro` | `views/ContactView.astro` |
-| `src/pages/proyectos/index.astro` | `src/pages/en/projects/index.astro` | full page (kept in sync by hand) |
+| `src/pages/proyectos/index.astro` | `src/pages/en/projects/index.astro` | `views/ProjectsView.astro` |
 | `src/pages/proyectos/[...slug].astro` | `src/pages/en/projects/[...slug].astro` | `ProjectArticle.astro` |
 | `src/pages/404.astro` | — | single bilingual page |
 
-- `trailingSlash: 'always'` in `astro.config.mjs`: every internal link ends in `/` (the build emits `route/index.html` and nginx redirects `/route` → `/route/`).
+- `trailingSlash: 'always'` in `astro.config.mjs`: every internal link ends in `/` (the build emits `route/index.html` and GitHub Pages redirects `/route` → `/route/`).
 - The language switcher in `src/components/Header.astro` uses `getAlternateLangUrl` from `src/i18n/utils.ts`: exact match on the `routes` ES→EN map (keys **with** trailing slash; `routesReverse` is derived from it), then a **prefix rule** for slug routes (`/proyectos/<slug>/` ↔ `/en/projects/<slug>/`, same slug in both languages), otherwise the other language's home. When adding/renaming a page, add it to `routes`. If an article exists in only one language, the switcher leads to the 404.
 - Astro's `i18n` config only affects locale metadata/sitemap, not routing.
 
@@ -45,19 +45,21 @@ Spanish is the default locale and lives unprefixed at the root; English lives un
 
 ### Content collections (`src/content.config.ts`, Astro 5 `glob()` loaders)
 
-- **`proyectos`** — `src/content/proyectos/*.{md,mdx}`, frontmatter only (feeds the project cards). Fields: `title`, `description`, `description_en?` (EN falls back to `description`), `stack`, `github` (url), `demo?` (url), `featured` (the first featured one by `order` is shown full-width; keep only one), `order` (default 99), `draft` (default false; drafts appear in `npm run dev` only, never in the build). The placeholder projects are kept as `draft: true`.
-- **`articulos`** — `src/content/articulos/{es,en}/<project>/*.md` with `title`, `description`, `order`. `index.md` is the project summary at `/proyectos/<project>/`; other files are sub-articles at `/proyectos/<project>/<file>/`. The Markdown body **is rendered**: the `[...slug].astro` templates only run `getStaticPaths` and hand the entry to `ProjectArticle`. A project card shows the "see more" link only if `articulos/<lang>/<project>/index.md` exists.
+- **`proyectos`** — `src/content/proyectos/*.{md,mdx}`, frontmatter only (feeds the project cards). Fields: `title`, `description`, `description_en?` (EN falls back to `description`), `stack`, `github` (url), `demo?` (url), `order` (default 99; also the number shown on the card), `draft` (default false; drafts appear in `npm run dev` only, never in the build). The placeholder projects (`hola.md`, `me_encanta.md`, `que_tal.md`) are kept on purpose as `draft: true`: they are test data for the stack filter and the pagination of the projects list in dev.
+- **`articulos`** — `src/content/articulos/{es,en}/<project>/*.md` with `title`, `description`, `order`. `index.md` is the project summary at `/proyectos/<project>/`; other files are sub-articles at `/proyectos/<project>/<file>/`. The Markdown body **is rendered**: the `[...slug].astro` templates only run `getStaticPaths` and hand the entry to `ProjectArticle`. A project card shows the "learn more" link only if `articulos/<lang>/<project>/index.md` exists.
 - `src/lib/content.ts` holds the shared read helpers (`getProyectos` with draft filter and ordering, `getArticulos(lang)`, `slugDe`, `descripcion`, `getProyectosConDetalle`, `rutaProyectos`). Use them instead of calling `getCollection` in pages.
 
 ### Components and layout
 
 - `src/layouts/BaseLayout.astro` is the single shell (head, meta/OG, `Header`). Props `title` and `description` are **required**; `noindex` is optional (used by `404.astro`). `<html lang>` and `og:locale` are derived from the URL.
-- `src/components/`: `Header` (nav, language switcher, résumé button hidden while `cv` is `null` in `src/data/contact.ts`, until a reviewed PDF exists), `PageHeader` (two-tone title + optional subtitle, used by projects), `TaglineHeader` (two-tone title + pink accent + right-aligned multi-line tagline + rule, used by experience and about), `SectionTitle` (section `h2` as a filled black label, used by experience and about), `ProjectCard` (normal and featured variants), `ProjectArticle` (article page), `views/` (one view per bilingual page).
-- `src/pages/404.astro` is one bilingual page (shows ES and EN at once), emitted as `dist/404.html` for nginx, with `noindex`.
+- `src/components/`: `Header` (nav, language switcher, résumé button hidden while `cv` is `null` in `src/data/contact.ts`, until a reviewed PDF exists), `TaglineHeader` (two-tone title + pink accent + right-aligned multi-line tagline + rule, used by experience, about, projects and contact), `SectionTitle` (section `h2` as a filled black label, used by experience and about), `ProjectCard` (one row of the projects list: outlined number, title, two-line description, stack and stacked actions), `ProjectArticle` (article page, with its own smaller header), `views/` (one view per bilingual page).
+- The projects list (`ProjectsView`) filters by technology and paginates client-side (script at the end of the view); without JS every project is shown.
+- The contact form has no backend: its script builds a `mailto:` with subject and body (`ContactView`).
+- `src/pages/404.astro` is one bilingual page (shows ES and EN at once), emitted as `dist/404.html` (the page GitHub Pages serves for unknown routes), with `noindex`.
 
 ### Styling
 
-There's no design-system library; each page/component has its own scoped `<style>` using the tokens in `src/styles/global.css` (`--bg`, `--text`, `--text-muted`, `--deco-pink`, `--deco-slate`, `--font-sans`, `--font-mono`, `--max-w`, `--px`). Reuse them rather than hardcoding colors/fonts. Rendered Markdown can't receive scoped styles, so article body styles live in `src/styles/prose.css` (unscoped, everything under `.article`, imported by `ProjectArticle`).
+There's no design-system library; each page/component has its own scoped `<style>` using the tokens in `src/styles/global.css`: colors (`--bg`, `--text`, `--text-muted`, `--surface`, `--deco-pink`, `--deco-slate`), fonts (`--font-sans`, `--font-mono`), layout (`--max-w`, `--px`) and vertical spacing that scales with the viewport height (`--header-h`, `--page-top`, `--section-y`, `--page-bottom`, `--gap-lg`, `--gap-xl`; fixed values at ≤900px). Reuse them rather than hardcoding colors/fonts/spacing. Breakpoints are written by hand, always `max-width`: `900px` (tablet) and `600px` (mobile); the desktop design is whatever sits outside any `@media`. Rendered Markdown can't receive scoped styles, so article body styles live in `src/styles/prose.css` (unscoped, everything under `.article`, imported by `ProjectArticle`).
 
 ## Deployment & CI/CD
 
@@ -86,4 +88,5 @@ The repo is public. Never write IPs, hostnames, tailnet names, server users, ser
 ## Other notes
 
 - `public/favicon.svg` / `favicon.ico` are still the default Astro icons.
+- No images are processed (no `astro:assets`), so `sharp` is not a direct dependency.
 - Pending frontend work and its status: `docs/AUDITORIA-FRONTEND.md`.

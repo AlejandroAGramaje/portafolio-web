@@ -2,6 +2,8 @@
 
 Auditoría de `src/`, `astro.config.mjs`, `package.json`, `tsconfig.json` y `public/`. La build termina sin avisos, pero el HTML generado tiene fallos visibles en producción.
 
+> Las secciones 1 a 7 son la auditoría original y se conservan como registro: las rutas de archivo, los números de línea y las menciones a nginx (el servidor de entonces) describen el código de aquel momento. Hoy la web se publica en GitHub Pages (`https://alejandroagramaje.me`). El estado actual está en la tabla de abajo.
+
 ## Estado
 
 | Rama (sección 6) | Estado | Versión |
@@ -17,14 +19,18 @@ Auditoría de `src/`, `astro.config.mjs`, `package.json`, `tsconfig.json` y `pub
 | 9 — `chore/limpieza-config` | Hecha | sin versión (`chore:` / `docs:` / `ci:`) |
 | 10 — `feat/responsive` | Hecha | v1.3.0 |
 | 11 — `fix/contraste-y-encabezados` | Hecha | v1.3.1 |
-| 12 — `feat/seo-dominio` | **Aparcada** (depende de decidir el dominio; baja prioridad) | — |
-| 13 — `perf/fuentes` | Hecha | parche (`perf:`) |
+| 12 — `feat/seo-dominio` | **Pendiente** (el dominio ya está decidido y `site` configurado; faltan `canonical`, `hreflang`, `og:url`, `og:image` y `robots.txt`) | — |
+| 13 — `perf/fuentes` | Hecha | v1.3.2 |
 | 13 — `feat/favicon` | **Aparcada** (decisión de estilo/marca pendiente) | — |
+| Rediseño — escalado por alto de pantalla, títulos a dos tonos y vistas | Hecha | v1.4.0 |
+| Publicación en GitHub Pages con dominio propio | Hecha | v1.5.0 |
+| 14 — `refactor/limpieza-codigo` (sin `PageHeader`, sin `featured`, sin `sharp`, comentarios y docs al día) | Hecha | sin versión (`refactor:` / `chore:` / `docs:`) |
 
 Quedó pendiente de las ramas hechas:
 
-- **Formulario de contacto**: sigue con el ID de ejemplo de Formspree. Pasa a la fase futura de backend propio en `docs/PLAN.md`.
+- **Formulario de contacto**: ya no usa Formspree. No tiene backend: al enviar, abre el programa de correo del visitante con un `mailto:` con asunto y cuerpo (`ContactView`). Un envío real (servicio de formularios o backend propio) queda para más adelante; ver `docs/AUDITORIA-INFRA.md`.
 - **CV**: el botón está oculto con `cv = null` en `src/data/contact.ts` hasta tener el PDF revisado.
+- **Artículo y descripción del proyecto `portafolio-web`**: seguían contando el despliegue en el servidor propio; se corrigen en `fix/contenido-github-pages`.
 - **Sin decidir**: el texto de la bio, la titulación, Kamal y el nombre "Portfolio".
 
 ## 1. Bugs reales
@@ -85,8 +91,8 @@ Código que sobra:
 - **Recomendado:**
   - Jerarquía `h2`/`h3` correcta en experiencia.
   - `aria-label` con el nombre del proyecto en los enlaces repetidos ("GITHUB →", "SABER MÁS →").
-- **Cuando haya dominio:**
-  - `site` real (ahora el sitemap usa `https://example.com`).
+- **Con el dominio (pendiente, rama 12):**
+  - ~~`site` real~~: hecho, `https://alejandroagramaje.me`.
   - `canonical`, `hreflang`, `og:url`, `og:locale` y `og:image` en `BaseLayout`.
   - `public/robots.txt`.
 - **Otros:**
@@ -102,7 +108,7 @@ Código que sobra:
 src/
 ├── components/
 │   ├── Header.astro
-│   ├── PageHeader.astro         NUEVO
+│   ├── PageHeader.astro         NUEVO (más tarde sustituido por TaglineHeader y eliminado)
 │   ├── ProjectCard.astro        NUEVO
 │   ├── ProjectArticle.astro     NUEVO
 │   └── views/                   OPCIONAL: una vista por página con prop `lang`
@@ -289,7 +295,7 @@ export function getAlternateLangUrl(url: URL): string {
 - `h2`/`h3` en experiencia.
 - `aria-label` en los enlaces de las tarjetas.
 
-**Rama 12 — `feat/seo-dominio`** (cuando se decida el dominio)
+**Rama 12 — `feat/seo-dominio`** (el dominio ya está decidido: `alejandroagramaje.me`)
 
 - `site` real, `canonical`, `hreflang`, `og:url`, `og:image` y `robots.txt`.
 

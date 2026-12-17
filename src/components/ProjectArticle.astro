@@ -46,8 +46,8 @@ const [primera, ...resto] = articulo.data.title.split(' ');
   <div class="page">
 
     <!-- ── Cabecera ── -->
-    {/* No usa PageHeader: el título es más pequeño, lleva un espacio entre las dos
-        partes y debajo va una descripción, no una línea en monoespaciada */}
+    {/* No usa TaglineHeader: el título es más pequeño, lleva un espacio entre las dos
+        partes, encima va el enlace de volver y debajo una descripción, no un tagline */}
     <div class="page-header">
       <a href={base} class="back">{t('article.back')}</a>
       <h1 class="page-title">
@@ -90,7 +90,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
     min-height: 100vh;
   }
 
-  /* ── Cabecera (misma base que el listado de proyectos) ── */
+  /* ── Cabecera ── */
   .page-header {
     max-width: var(--max-w);
     margin: 0 auto;
@@ -186,7 +186,7 @@ const [primera, ...resto] = articulo.data.title.split(' ');
   /* ── Móvil ── */
   @media (max-width: 600px) {
     .page-header {
-      padding: 128px var(--px) 36px;   /* header fijo de ~95px + aire */
+      padding: 128px var(--px) 36px;   /* header fijo de ~87px en móvil + aire */
       gap: 16px;
     }
 
