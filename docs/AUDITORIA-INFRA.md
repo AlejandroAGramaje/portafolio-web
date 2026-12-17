@@ -4,17 +4,18 @@ Auditoría de `Dockerfile`, `.dockerignore`, `nginx/default.conf`, `.github/work
 
 **Cambio de rumbo**: el portafolio pasa a publicarse en **GitHub Pages** y se retira el servidor casero (Docker + Tailscale + SSH). El dominio propio se configurará más adelante; mientras tanto se usará la URL de `github.io`. Por eso la auditoría se centra en lo que **se queda** (CI, versionado, dependencias, ajustes de GitHub) y en cómo migrar. Lo que desaparece solo se lista en la sección 3.
 
+> **Actualización (17-12-2026, `main` en v1.5.0).** La migración ya está hecha: la web se publica en Pages desde **v1.5.0**, con dominio propio servido en la raíz (sin renombrar el repo ni usar `base`, así que 5.4 e I1 no aplican). La rama `chore/retirar-servidor` junta las ramas 2 y 3 (borra Docker, nginx, compose y `deploy.yml`, y actualiza la documentación). El servidor casero **no se apaga**: sigue en uso para otras cosas ajenas a este repo; solo se retira lo que era del portafolio (6.3). Las secciones de abajo conservan el análisis original sobre v1.3.1, con notas donde algo ha cambiado.
+
 ## Estado
 
 | Paso (sección 6) | Estado | Versión |
 |---|---|---|
 | P0 — decidir la URL y activar Pages | Hecho: dominio propio `alejandroagramaje.me`, sin renombrar el repo | — |
-| 1 — `feat/github-pages` (hecha en `fix/arreglos-infra`) | Pendiente de publicar | minor (primera publicación en Pages) |
-| 2 — `chore/retirar-docker` | Pendiente | sin versión |
-| 3 — `docs/infra-github-pages` | Pendiente | sin versión |
+| 1 — `feat/github-pages` (hecha en `fix/arreglos-infra`) | Hecho: primera publicación en Pages, *Enforce HTTPS* activo | v1.5.0 |
+| 2 y 3 — retirar Docker y documentación (juntas en `chore/retirar-servidor`) | En curso | sin versión |
 | 4 — `fix/articulo-infraestructura` | Pendiente | parche |
 | 5-8 — CI y dependencias | Pendientes | — |
-| Limpieza fuera del repo (checklist 6.3) | Pendiente | — |
+| Limpieza fuera del repo (checklist 6.3) | En curso (el servidor sigue en uso para otras cosas: solo se retira lo del proyecto) | — |
 
 ## 1. Resumen
 
@@ -26,7 +27,7 @@ Auditoría de `Dockerfile`, `.dockerignore`, `nginx/default.conf`, `.github/work
   - El código usa rutas absolutas (`/`, `/en/`, `/proyectos/`…) en el menú, en el selector de idioma, en la 404 y en el favicon.
   - Además, `getLangFromUrl` decide el idioma por el primer segmento de la URL. Con prefijo, todas las páginas EN se detectarían como ES.
   - Recomendación: **renombrar el repo a `<usuario>.github.io`**. Así la web vive en la raíz y no hay que tocar código.
-- Lo que sigue pendiente en GitHub no cambia con la migración: `main` sin protección, acciones sin fijar por SHA, Dependabot y secret scanning apagados, 17 vulnerabilidades en `npm audit` y `semantic-release` sin fijar.
+- Lo que sigue pendiente en GitHub no cambia con la migración: `main` sin protección, acciones sin fijar por SHA, Dependabot y secret scanning apagados, vulnerabilidades en `npm audit` (20 a 17-12-2026) y `semantic-release` sin fijar.
 
 ## 2. Hallazgos (lo que se queda tras la migración)
 
@@ -34,18 +35,18 @@ Severidad: **alta** = arreglarlo ya; **media** = pronto; **baja** = mejora.
 
 | # | Sev. | Qué pasa | Dónde | Cómo verificarlo |
 |---|---|---|---|---|
-| I1 | alta | Con base en la URL del proyecto (`/portafolio-web/`) se rompen todos los enlaces internos escritos a mano, y `getLangFromUrl` toma `portafolio-web` como primer segmento, así que **las páginas EN se marcarían como ES** (`lang`, menú y selector de idioma) | `src/i18n/utils.ts` (`getLangFromUrl`, `routes`, fallback), `src/components/Header.astro` (menú, logo, `/cv.pdf`), `src/lib/content.ts` (`rutaProyectos`), `src/pages/404.astro`, `src/layouts/BaseLayout.astro` (`/favicon.svg`) | `grep -rnE "href=\"/\|'/(en\|proyectos\|sobre-mi\|experiencia\|contacto)" src` |
+| I1 | ~~alta~~ no aplica | **No aplica**: dominio propio en la raíz, sin `base` (5.4). Con base en la URL del proyecto (`/portafolio-web/`) se rompen todos los enlaces internos escritos a mano, y `getLangFromUrl` toma `portafolio-web` como primer segmento, así que **las páginas EN se marcarían como ES** (`lang`, menú y selector de idioma) | `src/i18n/utils.ts` (`getLangFromUrl`, `routes`, fallback), `src/components/Header.astro` (menú, logo, `/cv.pdf`), `src/lib/content.ts` (`rutaProyectos`), `src/pages/404.astro`, `src/layouts/BaseLayout.astro` (`/favicon.svg`) | `grep -rnE "href=\"/\|'/(en\|proyectos\|sobre-mi\|experiencia\|contacto)" src` |
 | I2 | media | `main` sin protección ni rulesets. Un `git push` directo a `main` publica sin pasar por el `build` del PR. Además, se permiten el force push y borrar la rama | GitHub → Settings → Rules | `gh api repos/{owner}/{repo}/branches/main/protection` → `Branch not protected`; `gh api repos/{owner}/{repo}/rulesets` → `[]` |
 | I3 | media | Las acciones se fijan por etiqueta mayor (`@v5`, `@v3`…). Con Pages, el job de despliegue tendrá `pages: write` + `id-token: write`: una acción comprometida podría publicar otra web en tu URL. Es menos grave que con el servidor, pero sigue siendo supply chain | `build.yml` | `gh api repos/{owner}/{repo}/actions/permissions` → `sha_pinning_required: false`, `allowed_actions: all` |
-| I4 | media | `npm audit`: 17 vulnerabilidades (1 crítica en `astro` 5.17.3; 15 altas en `vite`, `postcss`, `sharp`/libvips…). Casi todas afectan al build o al servidor de desarrollo, no al HTML publicado | `package-lock.json` | `npm audit --omit=dev` |
+| I4 | media | `npm audit` (17-12-2026, v1.5.0): **20 vulnerabilidades** (2 críticas, 14 altas, 3 moderadas, 1 baja; en v1.3.1 eran 17: 1 crítica en `astro` 5.17.3 y altas en `vite`, `postcss`, `sharp`/libvips…). Casi todas afectan al build o al servidor de desarrollo, no al HTML publicado | `package-lock.json` | `npm audit --omit=dev` |
 | I5 | media | `npx --yes semantic-release@24` descarga en cada release la última 24.x y sus plugins **sin lockfile**, y se ejecuta con `contents: write`: no es reproducible | `build.yml` (job `release`) | Log del job `release` (`npm warn deprecated…` en cada ejecución) |
 | I6 | media | Alertas de Dependabot, actualizaciones de seguridad y secret scanning/push protection desactivados (gratis en repos públicos). Tampoco hay `.github/dependabot.yml` | GitHub → Settings → Code security | `gh api repos/{owner}/{repo} --jq .security_and_analysis` → todo `disabled` |
 | I7 | baja | Se permite el *squash merge* y varios PR tienen títulos no convencionales ("Fix/textos y erratas"). Un squash tomaría el título del PR y **no se publicaría versión**. `deleteBranchOnMerge` está desactivado | GitHub → Settings → General | `gh repo view --json squashMergeAllowed,deleteBranchOnMerge` |
-| I8 | baja | Las acciones `docker/*` usan el runtime Node 20, ya obsoleto (avisos en cada run). Se van con la migración; `checkout` y `setup-node` tienen mayores nuevas (v7) | `build.yml` | Anotaciones del run: `Node.js 20 is deprecated…` |
+| I8 | ~~baja~~ resuelto | **Resuelto en v1.5.0**: las acciones `docker/*` (runtime Node 20, obsoleto) ya no están en `build.yml`. Queda opcional subir `checkout` y `setup-node` a la v7 (rama 5) | `build.yml` | Anotaciones del run: `Node.js 20 is deprecated…` |
 | I9 | baja | Node 22 en el CI y Node 24 en local, sin `.nvmrc` ni `engines` | `build.yml`, `package.json` | `node -v` frente a `node-version: 22` |
 | I10 | baja | El log **público** de la ejecución `47157916957` muestra el usuario de despliegue del servidor en claro (era anterior al secret). Pierde importancia al retirar el servidor y borrar ese usuario, pero se puede borrar | GitHub Actions | `gh run view 47157916957 --log-failed` (no lo pegues en ningún sitio) |
 | I11 | baja | `actions/checkout` deja el token guardado en `.git/config` en jobs que no hacen push | `build.yml` | Lectura del workflow |
-| I12 | info | `version` de `package.json` = `0.0.1` mientras el tag es `v1.3.1`. **Corregido en el repo, pendiente de la primera release**: semantic-release escribe la versión en `main` con un commit `chore(release)`. Ojo con I2: el ruleset bloquearía ese push si no se añade una excepción (ver PLAN.md) | `package.json`, `.releaserc.json`, `build.yml` | `git show vX.Y.Z:package.json` muestra `X.Y.Z` |
+| I12 | ~~info~~ resuelto | **Resuelto y comprobado en v1.5.0**: el tag `v1.5.0` apunta al commit del bot `chore(release): 1.5.0 [skip ci]`, `package.json` dice `1.5.0` y ese commit no lanzó otro workflow. Antes, `version` era `0.0.1` mientras el tag era `v1.3.1`. Ojo con I2: el ruleset bloquearía ese push si no se añade una excepción (ver PLAN.md) | `package.json`, `.releaserc.json`, `build.yml` | `git show vX.Y.Z:package.json` muestra `X.Y.Z` |
 | I13 | info | No hay linter en el CI (fase futura en PLAN.md); sin Docker ya no hace falta `hadolint` | — | — |
 
 > Visibilidad del paquete en GHCR: el token de `gh` no tiene `read:packages` y no se ha podido consultar. Una petición anónima de token devuelve `401`, lo que encaja con que sea privado. Da igual: se borra en la limpieza (6.3).
@@ -70,7 +71,7 @@ Lo que **sí** hay que hacer es limpiar a mano lo que queda fuera del repo: chec
 
 - `permissions: contents: read` por defecto y ampliación por job; `default_workflow_permissions: read` en el repo.
 - Todo encadenado en un solo workflow (los tags creados con `GITHUB_TOKEN` no disparan otros) y `concurrency` sin cancelar en `main`.
-- semantic-release detecta la versión por tag en `HEAD`, así que "Re-run failed jobs" funciona si falla un paso después del tag.
+- El job `release` detecta la versión buscando el tag `v*` que apunta al commit del evento o al commit `chore(release)` hijo de él (desde v1.5.0 semantic-release hace un commit de versión, así que el tag ya no está en el commit del evento). Como no depende de `HEAD`, "Re-run all jobs" sigue publicando si falla un paso después del tag.
 - Build validado en cada PR. Los PR de forks requieren aprobación para quien contribuye por primera vez y no reciben secrets.
 - `trailingSlash: 'always'` y `src/pages/404.astro` → `dist/404.html`: encajan tal cual con Pages.
 
@@ -122,6 +123,8 @@ Volver atrás en Pages: lo más simple en TBD es **un `git revert` del merge con
 - Pages en un repo público es gratis. En uno privado requeriría GitHub Pro, así que el repo sigue siendo público.
 
 ### 5.4 El prefijo `/portafolio-web/` mientras no haya dominio
+
+> **No aplica**: se configuró el dominio propio antes de la primera publicación y la web se sirve en la raíz. No hizo falta `base` ni renombrar el repo. Se conserva como referencia por si alguna vez se publica sin dominio.
 
 Una web de proyecto se sirve en `https://<usuario>.github.io/portafolio-web/`. Astro necesita `base: '/portafolio-web'` y `site: 'https://<usuario>.github.io'`. Con eso, Astro reescribe sus propios assets (`/_astro/…`) y el sitemap, pero **no** los enlaces escritos a mano. Romperían:
 
@@ -321,7 +324,7 @@ Sin Docker, desaparece el ecosistema `docker`.
 
 **Después** (ya en PLAN.md):
 
-- `ci/version-en-build` (I12).
+- ~~`ci/version-en-build` (I12)~~: resuelto en v1.5.0.
 - `ci/linter` (I13).
 - `feat/dominio-propio` (5.6).
 - Formulario (5.7).
@@ -335,7 +338,7 @@ Hazlo **después** de que la rama 1 haya publicado bien en Pages. Ningún result
 - [ ] Parar y borrar la web: `docker rm -f portafolio-web-1`, y después `docker image ls '*/portafolio-web'` → `docker image rm <imagen>:<version>` para cada una.
 - [ ] Si llegaste a configurar `tailscale serve`: `sudo tailscale serve reset`.
 - [ ] Borrar el usuario de despliegue y su clave: `sudo deluser --remove-home <usuario-deploy>`. Comprueba con `getent group docker` que ya no aparece.
-- [ ] Si el servidor no se va a usar para nada más: `sudo tailscale logout` y apagarlo. Si sigue para otras cosas, mantener las actualizaciones al día y no publicar puertos en `0.0.0.0` sin querer (Docker se salta `ufw`).
+- [ ] El servidor **sigue en uso** para otras cosas ajenas a este repo: no se apaga ni se saca del tailnet. Mantener las actualizaciones al día y no publicar puertos en `0.0.0.0` sin querer (Docker se salta `ufw`).
 
 **Tailscale (consola)**
 

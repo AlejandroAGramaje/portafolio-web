@@ -61,9 +61,7 @@ There's no design-system library; each page/component has its own scoped `<style
 
 ## Deployment & CI/CD
 
-The site is published on **GitHub Pages** at `https://alejandroagramaje.me` (custom domain, served at the root: no Astro `base`). The domain is set in the repo's Settings → Pages, not with a `CNAME` file (ignored when deploying from Actions). Migration plan and open items: `docs/PLAN.md` and `docs/AUDITORIA-INFRA.md` (Spanish) — tick items there when completing them.
-
-The previous home-server setup (`Dockerfile`, `.dockerignore`, `nginx/`, `infra/`, `deploy.yml`) is **no longer used by CI** and stays only until the server is retired. Don't extend it.
+The site is published on **GitHub Pages** at `https://alejandroagramaje.me` (custom domain, served at the root: no Astro `base`). The domain is set in the repo's Settings → Pages, not with a `CNAME` file (ignored when deploying from Actions). Plan and open items: `docs/PLAN.md` and `docs/AUDITORIA-INFRA.md` (Spanish) — tick items there when completing them. The former home-server deploy (Docker + nginx + Tailscale) was removed after `v1.4.0`; it is only in the git history (`git show v1.4.0:Dockerfile`).
 
 ### Workflows (`.github/workflows/`)
 
@@ -73,15 +71,15 @@ The previous home-server setup (`Dockerfile`, `.dockerignore`, `nginx/`, `infra/
 2. `release` (main only): semantic-release (`.releaserc.json`: commit-analyzer, release-notes-generator, npm with `npmPublish: false`, git, github). Writes the version to `package.json`/`package-lock.json`, pushes it to `main` as `chore(release): X.Y.Z [skip ci]`, then creates tag `vX.Y.Z` on that commit + GitHub Release. Never bump `version` by hand; `git pull` after each release. The job finds the tag through the parent of the release commit, so re-runs still publish.
 3. `deploy` (only if a version was released): publishes that artifact with `actions/deploy-pages` (environment `github-pages`, `pages: write` + `id-token: write`, no secrets).
 
-Rollback: `git revert` the merge with a `fix:` commit. `deploy.yml` is manual only and targets the old server.
+Rollback: `git revert` the merge with a `fix:` commit.
 
 ### Commits and branching
 
 Trunk-Based Development: `main` is the only long-lived branch; short-lived branches merged via PR. Conventional Commits are mandatory because they drive releases: `fix:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major — each of these releases **and deploys**. `chore:`, `docs:`, `ci:`, `refactor:`, `style:` and `test:` do not release.
 
-### Never commit server details
+### Never commit private data
 
-The repo is public. Never write IPs, hostnames, tailnet names, server users, server paths, SSH ports, emails or secret values into any file (including YAML comments and docs). Server data lives only in GitHub Actions secrets; in docs use placeholders like `<servidor>`, `<usuario-deploy>`, `<tag-ci>`. (The public contact email in `src/data/contact.ts` is intentional — it is shown on the site.)
+The repo is public. Never write secret values, credentials, tokens or non-public personal or infrastructure details (IPs, hostnames, user names, private emails…) into any file, including YAML comments and docs. Secrets live only in GitHub Actions secrets (the Pages deploy needs none); in docs use placeholders like `<usuario>`, `<dominio>`, `<servidor>`. (The site's domain and the public contact email in `src/data/contact.ts` are intentional — they are shown on the site.)
 
 ## Other notes
 
