@@ -1,7 +1,7 @@
 ---
 title: "Portafolio Web"
-description: "Portafolio web construido con Astro, siendo una página web estática bilingüe, servido actualmente con Nginx en Docker y desplegado automáticamente en un servidor propio mediante el uso de GitHub Actions, semantic-release y Tailscale."
-description_en: "Web portfolio built with Astro. It's a static website served using Nginx with Docker, which is automatically deployed to my own server using GitHub Actions."
+description: "Web estática y bilingüe hecha con Astro. Empezó en un servidor propio con Docker, Nginx y Tailscale, y hoy se publica en GitHub Pages con CI/CD y semantic-release."
+description_en: "Bilingual static website built with Astro. It began on my own server with Docker, Nginx and Tailscale, and now ships to GitHub Pages with CI/CD and semantic-release."
 stack: ["Astro", "Docker", "Nginx", "GitHub Actions", "semantic-release", "Tailscale"]
 github: "https://github.com/AlejandroAGramaje/portafolio-web"
 featured: false
