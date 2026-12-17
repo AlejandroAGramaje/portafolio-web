@@ -1,123 +1,95 @@
 # Plan de despliegue del portafolio
 
-## Migración a GitHub Pages (en curso)
-
-La web pasa a publicarse en GitHub Pages con el dominio `alejandroagramaje.me`. Las fases 1, 3 y 4 de más abajo describen el servidor casero, que se retira al terminar. Detalle en `docs/AUDITORIA-INFRA.md` (secciones 5 y 6); al usar dominio propio, **no hace falta** renombrar el repo ni usar `base` (5.4).
-
-- [x] Registrar el dominio, verificarlo en GitHub y configurar los DNS (4 registros A y CNAME de `www`).
-- [x] Pages con Source "GitHub Actions" y dominio propio.
-- [x] `build.yml` publica en Pages (`build` → `release` → `deploy`) y `site` apunta al dominio.
-- [ ] Comprobar la web publicada: estilos, menú, selector de idioma, 404 y HTTPS (también en `www`).
-- [ ] Marcar *Enforce HTTPS*.
-- [ ] Retirar el servidor: checklist 6.3 de la auditoría.
-- [ ] Borrar `Dockerfile`, `.dockerignore`, `nginx/`, `infra/` y `deploy.yml`.
-- [ ] Actualizar el artículo del proyecto (ES y EN), que aún describe Docker y el servidor.
-- [ ] Renovar el dominio antes de que caduque (el primer año es gratis).
-
-## Servidor casero (se retira)
-
-Objetivo: cada versión nueva en `main` construye una imagen Docker (Astro estático servido por nginx), la publica en GHCR y la despliega automáticamente en el servidor de casa, al que GitHub Actions accede vía Tailscale.
+La web se publica en **GitHub Pages** con el dominio propio `alejandroagramaje.me`, desde **v1.5.0**. Cada versión nueva en `main` (semantic-release) se compila y se publica en Pages desde el mismo workflow. Detalle de la auditoría y del plan de migración en `docs/AUDITORIA-INFRA.md`.
 
 ```text
-push a main ──► build ──► release (semantic-release) ──► ¿versión nueva? ──► image (GHCR) ──► deploy
-                                                                                               │
-              runner se une al tailnet (nodo efímero) ──► DOCKER_HOST=ssh://<usuario-deploy>@<servidor>
-                                                          └─► docker compose -f infra/compose.yml pull && up -d --wait
+PR:          build ──► (fin)
+push a main: build (npm ci → npm run build → artefacto dist/) ──► release (semantic-release) ──► ¿versión nueva? ──► deploy (Pages)
 ```
 
 ## Forma de trabajo
 
 - **Trunk-Based Development**: una única rama troncal, `main`. Ramas de vida muy corta mergeadas por PR.
-- **Conventional Commits** obligatorios: de ellos depende el versionado (fase 2). Cada `feat:`/`fix:` en `main` es una versión nueva y un despliegue; `chore:`/`docs:`/`ci:`/`refactor:` no publican.
-- El job `build` del CI es la red de seguridad: si falla, no se crea versión ni imagen.
+- **Conventional Commits** obligatorios: de ellos depende el versionado. Cada `feat:`/`fix:` en `main` es una versión nueva y una publicación; `chore:`/`docs:`/`ci:`/`refactor:` no publican.
+- El job `build` del CI es la red de seguridad: si falla, no se crea versión ni se publica.
 - Trabajo a medias en `main`: no enlazarlo desde la navegación hasta que esté listo.
-- Ningún dato del servidor en el repo (es público): ni IPs, ni nombres de máquina/tailnet, ni usuarios, rutas o puertos SSH. Todo eso va en secrets de GitHub; en la documentación se usan marcadores (`<servidor>`, `<usuario-deploy>`, `<tag-ci>`…).
+- El repo es público: nada de secrets, credenciales ni datos personales o de infraestructura que no sean públicos. En la documentación se usan marcadores (`<usuario>`, `<dominio>`…).
+- Volver atrás: `git revert` del merge con un commit `fix:`, que crea versión y vuelve a publicar.
 
-## Decisiones abiertas
+## Decisiones tomadas
 
-- [x] **Exposición pública**: GitHub Pages con dominio propio.
-- [x] **Visibilidad de la imagen en GHCR**: **privada**. El deploy hace `docker login ghcr.io` en el runner con el `GITHUB_TOKEN` del workflow (`packages: read`); el servidor no guarda ningún token.
+- [x] **Exposición pública**: GitHub Pages con dominio propio, servido en la raíz (sin `base` en Astro ni renombrar el repo).
+- [x] **Publicar solo con versión nueva**: Pages solo se actualiza cuando semantic-release crea una versión.
+- [x] **Retirar el servidor casero de este proyecto** (ver "Histórico"). El servidor sigue en uso para otras cosas ajenas a este repo: no se apaga, solo se retira lo que era del portafolio.
+
+## Migración a GitHub Pages
+
+- [x] Registrar el dominio, verificarlo en GitHub y configurar los DNS (4 registros A y CNAME de `www`).
+- [x] Pages con Source "GitHub Actions" y dominio propio.
+- [x] `build.yml` publica en Pages (`build` → `release` → `deploy`) y `site` apunta al dominio.
+- [x] Primera publicación en Pages: **v1.5.0** (run con `build`, `release` y `deploy` en verde).
+- [x] *Enforce HTTPS* activado.
+- [x] Respuestas HTTP: `200` en la raíz, `301` de `/ruta` a `/ruta/`, `404` en una URL inventada, `www` y `http://` redirigen a `https://<dominio>/`.
+- [ ] Comprobar la web a mano en el navegador: estilos, menú, selector de idioma (ES ↔ EN) y la página 404 propia.
+- [x] Borrar `Dockerfile`, `.dockerignore`, `nginx/`, `infra/` y `deploy.yml` (rama `chore/retirar-servidor`).
+- [ ] Limpieza fuera del repo: checklist 6.3 de la auditoría (secrets, paquete de GHCR, Tailscale y lo del proyecto en el servidor).
+- [ ] Actualizar el artículo del proyecto (ES y EN), que aún describe Docker y el servidor.
+- [ ] Renovar el dominio antes de que caduque (el primer año es gratis).
 
 ## Fase 0 — Preparación
 
 - [x] Definir la URL final y actualizar `site` en `astro.config.mjs`.
 - [x] Verificar que `npm run build` pasa (lo comprueba el job `build` del CI en cada PR).
 
-## Fase 1 — Dockerizar
+## Versionado y publicación (CI/CD)
 
-- [x] `Dockerfile` de una sola etapa (`nginx:stable-alpine`) que copia `dist/`: el build de Astro lo hace el pipeline en el mismo job, justo antes del `docker build`. En local: `npm run build` antes de `docker build`. `HEALTHCHECK` con `wget`.
-- [x] Configuración de nginx (`nginx/default.conf`): gzip, caché larga para `/_astro/*` (assets con hash), `no-cache` para HTML, `error_page 404`, cabeceras de seguridad básicas en cada `location`, `absolute_redirect off`.
-- [x] `.dockerignore` en modo lista blanca: ignorar todo salvo `dist` y `nginx`.
-- [x] Compose de producción en `infra/compose.yml` (proyecto `portafolio`, servicio `web` con `image:` y `${TAG}` obligatorio, `restart: unless-stopped`; el healthcheck lo aporta la imagen).
-- [x] Validar la imagen: el job `build` hace `docker build` sin push en cada PR. En local: `npm run build && docker build -t portafolio .`.
+Versionado automático con semantic-release a partir de Conventional Commits (`fix:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major).
 
-## Fase 2 — CI: versionado (semantic-release) y publicación de la imagen
-
-Versionado automático con semantic-release a partir de Conventional Commits (`fix:` → patch, `feat:` → minor, `feat!:`/`BREAKING CHANGE` → major; `chore:`/`docs:`/`ci:`/`refactor:` no generan versión ni despliegue).
-
-```text
-PR:          build ──► (fin)
-push a main: build ──► release ──► ¿versión nueva? ──► image ──► deploy
-```
-
-- [x] Job `build` (PR y main): npm ci → npm run build → docker build sin push (valida Dockerfile y nginx).
-- [x] Job `release` (solo main, needs build): semantic-release crea tag `vX.Y.Z` y GitHub Release; expone `published` y `version` como outputs (busca el tag `v*` del commit de release, hijo del commit del evento). Permiso `contents: write`. Checkout con historial completo.
-- [x] Config de semantic-release (`.releaserc.json`): rama `main`, plugins `commit-analyzer`, `release-notes-generator`, `npm` (sin publicar en npm), `git` (commit de versión en `main`) y `github`.
-- [x] Job `image` (needs release, solo si hay versión): build web + build/push a `ghcr.io/<usuario>/portafolio-web` (en minúsculas) con tags `X.Y.Z`, `X.Y`, `X` y `latest`. Permiso `packages: write`, caché `type=gha`.
-- [x] `concurrency` en el workflow: en `main` se encola (nunca se cancela una release), en PR se cancela la ejecución anterior.
+- [x] Job `build` (PR y main): `npm ci` → `npm run build`; en `main` sube `dist/` como artefacto de Pages.
+- [x] Job `release` (solo main, `needs: build`): semantic-release crea el tag `vX.Y.Z` y la GitHub Release; expone `published` y `version`. Permiso `contents: write`, checkout con historial completo.
+- [x] Job `deploy` (solo si hay versión): `actions/deploy-pages` con environment `github-pages`, `pages: write` + `id-token: write` (OIDC) y sin secrets.
+- [x] `concurrency`: en `main` se encola (nunca se cancela una release), en PR se cancela la ejecución anterior; el despliegue tiene su propio grupo `pages` sin cancelación.
 - [x] Todo encadenado en el mismo workflow: los tags creados con `GITHUB_TOKEN` no disparan otros workflows.
-- [x] Tras la primera publicación, comprobar que el paquete en GHCR es privado y que el repo tiene acceso en "Manage Actions access" (revisarlo si se recrea el paquete).
-
-## Fase 3 — Servidor
-
-- [x] Docker Engine + plugin Compose instalados desde el repositorio oficial de apt (no snap).
-- [x] Usuario `<usuario-deploy>` dedicado (sin sudo, en el grupo `docker`) con clave SSH dedicada para el despliegue.
-- [x] ~~Directorio con el compose de producción en el servidor~~: no hace falta. El compose vive en el repo (`infra/compose.yml`) y se ejecuta desde el runner contra el daemon remoto con `DOCKER_HOST=ssh://`.
-- [x] ~~Token de GHCR en el servidor~~: no hace falta. El login se hace en el runner con `GITHUB_TOKEN`.
-- [ ] Restricciones en `authorized_keys` de `<usuario-deploy>` (`from=` rango de Tailscale, `no-port-forwarding`, `no-pty`…). Sin `command=` forzado: rompería `docker system dial-stdio`.
-- [ ] **Prioritario.** Docker se salta `ufw`: hoy `ports: "8080:80"` deja la web abierta a toda la red de casa, no solo a Tailscale. Propuesta recomendada (rama corta `fix/puerto-solo-local`): publicar en `"127.0.0.1:8080:80"` en `infra/compose.yml` y exponerla en el tailnet con `tailscale serve --bg 8080` en el servidor (HTTPS en `https://<máquina>.<tailnet>.ts.net`; base para un futuro Funnel). Alternativa: enlazar a la IP de Tailscale mediante variable (nunca la IP en el repo).
-
-## Fase 4 — CD vía Tailscale
-
-- [x] En Tailscale: tag `<tag-ci>` para los runners y un OAuth client que genere claves efímeras con ese tag.
-- [x] ACL: `<tag-ci>` solo puede llegar al SSH del servidor.
-- [x] Secrets en GitHub: credenciales OAuth de Tailscale, clave SSH de despliegue, `known_hosts`, host y usuario.
-- [x] Workflow reutilizable `deploy.yml` (solo desde `main`, `concurrency` propia sin cancelación): unirse al tailnet → configurar SSH → `DOCKER_HOST=ssh://…` → login GHCR → `docker compose pull` → `up -d --wait` → `docker image prune -f`.
-- [x] Job `deploy` en CI/CD con `needs: [release, image]`; despliega la versión concreta recién publicada (`TAG=X.Y.Z`).
-- [x] Comprobación tras desplegar: `up -d --wait` espera a que el healthcheck de la imagen esté sano y falla si no.
-- [x] Rollback manual: `workflow_dispatch` de `deploy.yml` indicando una versión `X.Y.Z` anterior.
-- [ ] Probar un rollback real con `workflow_dispatch` y documentar el resultado.
 
 ## Versión del `package.json` sincronizada con el tag
 
-Objetivo: que `version` en `package.json` y `package-lock.json` coincida con el tag `vX.Y.Z` de cada release.
-
 - [x] Enfoque: **commit de vuelta a `main`** con `@semantic-release/npm` (`npmPublish: false`) + `@semantic-release/git` (assets `package.json`, `package-lock.json`; mensaje `chore(release): X.Y.Z [skip ci]`). Hay que hacer `git pull` tras cada release.
-- [x] Detección de versión del job `release` adaptada: el tag está en el commit de release, no en el del evento. Probado en local, también al re-ejecutar.
-- [ ] Comprobar en la primera release real que el commit, el tag y la imagen coinciden y que el commit del bot no lanza otro workflow.
+- [x] Detección de versión del job `release`: el tag está en el commit de release, hijo del commit del evento. Probado en local, también al re-ejecutar.
+- [x] Comprobado en v1.5.0: el tag `v1.5.0` apunta al commit del bot `chore(release): 1.5.0 [skip ci]`, `package.json` dice `1.5.0` y ese commit no lanzó otro workflow.
 - [ ] Antes de crear el ruleset de `main` (exigir PR y `build`): bloquearía el push del bot. Salida: clave de despliegue (*deploy key*) con escritura, añadida a la *bypass list* y usada solo en el job `release`.
 
-## Fase futura — Backend propio para el formulario de contacto
+## Fase futura — Formulario de contacto
 
-Sustituir el formulario sin configurar por un endpoint propio en el servidor, sin servicios de terceros. Requiere que la web sea pública (decisión de exposición pendiente).
+Sin servidor propio, el formulario necesita un servicio externo (opciones en la sección 5.7 de la auditoría).
 
-- [ ] Servicio pequeño en contenedor (Node/Go/Python) que reciba el `POST` del formulario, valide los campos y notifique (email por SMTP, Telegram, Discord o ntfy).
-- [ ] Añadirlo al compose de producción y exponerlo a través de nginx (`location /api/contacto` → `proxy_pass` al contenedor), sin publicar su puerto.
-- [ ] Antispam: honeypot, límite de peticiones en nginx (`limit_req`) y, opcionalmente, Cloudflare Turnstile.
-- [ ] Credenciales de notificación solo como secrets/variables del servidor, nunca en el repo.
-- [ ] Integrarlo en el pipeline (imagen propia en GHCR, mismo versionado y despliegue).
-- [ ] Documentarlo en el artículo de infraestructura del proyecto.
-- Mientras tanto: el formulario actual no funciona (usa un ID de ejemplo); valorar ocultarlo temporalmente.
+- [ ] Elegir: servicio de formularios (Formspree, Web3Forms…), función serverless propia (p. ej. Cloudflare Workers + Turnstile) o seguir solo con `mailto:`.
+- [ ] Antispam: honeypot y, si es propio, límite de peticiones y Turnstile.
+- [ ] Credenciales solo en los secrets del servicio, nunca en el repo.
+- [ ] Si es propio: su propio workflow de despliegue y documentarlo en el artículo del proyecto.
+- Mientras tanto: el formulario prepara un correo con `mailto:` (sin backend); funciona si el visitante tiene un programa de correo configurado.
 
 ## Fase futura — Linter en el CI
 
-- [ ] Elegir herramientas (p. ej. ESLint + `eslint-plugin-astro`, Prettier, `hadolint` para el Dockerfile, lint de YAML del workflow).
+- [ ] Elegir herramientas: ESLint + `eslint-plugin-astro`, Prettier y lint de los workflows (`actionlint` o `yamllint`). Sin Docker ya no hace falta `hadolint`.
 - [ ] Añadir scripts `lint` al `package.json`.
 - [ ] Añadirlo como paso del job `build` (antes del build), para que un fallo de lint bloquee la release.
 
-## Fase 5 — Exposición y pulido
+## Fase futura — 404 en Pages
 
-- [ ] Publicar según la decisión de arriba.
-- [x] Página 404 propia (`src/pages/404.astro`, servida por `error_page 404` de nginx).
+Pages sirve `dist/404.html` automáticamente para cualquier ruta inexistente (antes lo hacía `error_page 404` de nginx).
+
+- [x] Página 404 propia (`src/pages/404.astro` → `dist/404.html`).
+- [ ] Comprobar en el navegador una URL anidada inventada (p. ej. `/en/no-existe/`): estilos, fuentes y enlaces de la 404 deben funcionar desde cualquier profundidad.
+- [ ] Actualizar las referencias a nginx que quedan en la documentación del frontend (la corrige otra rama).
+
+## Fase futura — Pulido y monitorización
+
 - [ ] Favicons propios, revisar meta/OG con la URL real, sitemap con el `site` definitivo.
-- [ ] Opcional: monitorización (p. ej. Uptime Kuma) y notificación de fallos de deploy.
+- [ ] Opcional: monitorización externa de disponibilidad (servicio gratuito de *uptime* o un workflow programado con `curl -fsSI https://<dominio>/`), sin depender del servidor.
+- [ ] Opcional: notificación de fallos del workflow (los avisos de GitHub Actions por email bastan al principio).
+
+## Histórico: servidor casero (retirado tras v1.4.0)
+
+Hasta **v1.4.0**, cada versión se empaquetaba en una imagen Docker (nginx sirviendo `dist/`), se publicaba en GHCR (privada) y se desplegaba en un servidor casero al que el runner llegaba por Tailscale como nodo efímero, con `DOCKER_HOST=ssh://` y `docker compose up -d --wait`. Desde v1.5.0 se publica en Pages y esa parte se ha borrado del repo.
+
+Todo sigue en el historial: `git show v1.4.0:Dockerfile`, `v1.4.0:nginx/default.conf`, `v1.4.0:infra/compose.yml` y `v1.4.0:.github/workflows/deploy.yml`. Lo que quedó sin hacer entonces (restricciones en `authorized_keys`, puerto publicado en todas las interfaces, rollback sin probar) deja de aplicar a este proyecto. El servidor sigue en uso para otras cosas, fuera de este repo.
