@@ -24,7 +24,7 @@ export function pick(value: Texto, lang: Lang): string {
   return typeof value === 'string' ? value : value[lang];
 }
 
-// Mapa ES → EN de las páginas fijas, con barra final (así son las URLs de la build y de nginx).
+// Mapa ES → EN de las páginas fijas, con barra final (así son las URLs de la build y de GitHub Pages).
 // Las rutas con slug (/proyectos/<slug>/) no van aquí: se resuelven por prefijo más abajo.
 const routes: Record<string, string> = {
   '/':             '/en/',
