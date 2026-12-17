@@ -62,11 +62,11 @@ Versionado automático con semantic-release a partir de Conventional Commits (`f
 
 Sin servidor propio, el formulario necesita un servicio externo (opciones en la sección 5.7 de la auditoría).
 
-- [ ] Elegir: servicio de formularios (Formspree ya está preparado con un ID de ejemplo), función serverless propia (p. ej. Cloudflare Workers + Turnstile) o solo `mailto:` y redes.
+- [ ] Elegir: servicio de formularios (Formspree, Web3Forms…), función serverless propia (p. ej. Cloudflare Workers + Turnstile) o seguir solo con `mailto:`.
 - [ ] Antispam: honeypot y, si es propio, límite de peticiones y Turnstile.
 - [ ] Credenciales solo en los secrets del servicio, nunca en el repo.
 - [ ] Si es propio: su propio workflow de despliegue y documentarlo en el artículo del proyecto.
-- Mientras tanto: el formulario actual no funciona (usa un ID de ejemplo); valorar ocultarlo temporalmente.
+- Mientras tanto: el formulario prepara un correo con `mailto:` (sin backend); funciona si el visitante tiene un programa de correo configurado.
 
 ## Fase futura — Linter en el CI
 
